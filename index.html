@@ -167,8 +167,8 @@ html.big{font-size:17px}html.big body{font-size:17px}html.big .sec h2{font-size:
   <dt>買進候選</dt><dd>昨天收盤後出訊號的股票，照規則「隔天一開盤買、抱 20 個交易日（約一個月）再賣」。只是候選，不是叫你買。</dd>
   <dt>收盤前買進候選（13:15）</dt><dd>台股 13:30 收盤。13:15 時看起來快要出訊號的股票，想在收盤前買可以參考；但最後幾分鐘價格會變，收盤後才確定。</dd></dl>
   <h3>買賣字眼（網頁和 Telegram 都只用這幾個）</h3><dl>
-  <dt>🟢 可買</dt><dd>符合規則、現在買得到。</dd>
-  <dt>🟡 可買（小量）</dt><dd>符合規則，但已經比開盤漲 5% 以上，追高要少買。</dd>
+  <dt>🟢 觀察候選</dt><dd>接近策略條件；不保證可成交或上漲。</dd>
+  <dt>🟡 觀察候選（追高風險）</dt><dd>符合規則，但已經比開盤漲 5% 以上，追高要少買。</dd>
   <dt>⛔ 不買</dt><dd>漲停買不到、策略暫停（大盤在季線下的突破），或開盤就漲停。假錢帳本還是會照買來測試規則，真錢不要買。</dd>
   <dt>🔴 賣</dt><dd>你的持股抱滿 20 個交易日（規則到期），或虧損達 7%（停損）。</dd>
   <dt>🟡 注意（不用賣）</dt><dd>有警訊（急殺、跌破月線、爆量下跌、已經賺超過 15%…），但規則沒叫你賣。</dd>
@@ -273,6 +273,15 @@ html.big{font-size:17px}html.big body{font-size:17px}html.big .sec h2{font-size:
 
   <section class="view" id="v-research">
     <div class="callout" id="resCallout"></div>
+<div class="callout"><b>策略前進測試</b><br>新增帳本從建立日開始，尚未證明優於原策略；候選不代表下單建議。原七本研究帳本保留，收盤買仍有事後確認偏差。</div>
+<section class="sec" id="trialSection"><h2>獨立前進測試 <small id="trialDate"></small></h2>
+<p class="note">手機表格可左右滑動。先看回撤與曝險，再看報酬；沒有平倉樣本時不顯示勝率。</p>
+<div class="card scroll" id="trialTable"></div>
+<div class="card" id="trialDetail" style="padding:12px;margin-top:10px"></div>
+<div class="card" style="margin-top:10px"><div class="smallchart" id="trialChart" style="height:240px"></div></div>
+<details class="card" style="margin-top:10px;padding:12px"><summary>規則、成本與驗證限制</summary><div id="trialRules"></div></details>
+</section>
+
     <div class="sec"><h2 data-h="lab">研究結論 <small id="labDate"></small></h2><div class="card" id="labBox"></div></div>
     <div class="sec" id="robSec" hidden><h2 data-h="rob">穩健度檢驗 <small id="robDate"></small></h2><div class="card" id="robBox"></div></div>
     <div class="sec"><h2 data-h="pat">K 線型態研究 <small>持有 20 日，比隨便買多賺</small></h2><div class="card scroll" id="patTbl"></div></div>
@@ -294,9 +303,11 @@ html.big{font-size:17px}html.big body{font-size:17px}html.big .sec h2{font-size:
 </nav>
 
 <script src="live.js"></script>
-<script src="live_private.js"></script>
+
 <script src="data.js"></script>
+<script src="strategy_trials.js?v=20261130230951"></script>
 <script>
+window.addEventListener("error",e=>document.documentElement.dataset.previewError=e.message);
 (function(){
 "use strict";
 const D = window.DASH;
@@ -527,7 +538,7 @@ function renderHome(){
       + (bs.length? bs.map(b=>`<div class="pick" data-id="${esc(b.id)}">
         <div><span class="n">${esc(b.name)}</span> <span class="meta">${esc(b.id)}</span> <span class="badge gap">${esc(b.w)}</span>${b.notice?'<span class="badge" style="background:#3a1a1a;color:#ff9a9a">注意股</span>':""}</div>
         <div class="num ${cls(b.pct)}" style="text-align:right;font-weight:600">${fmt(b.px)}<span style="font-size:12px"> ${sign(b.pct)}${fmt(b.pct)}%</span></div>
-        <div class="s">13:15 量比約 ${fmt(b.vr,1)}</div><div class="s num" style="text-align:right">${b.flag?`<span class="down">⛔ 不買（${esc(b.flag)}）</span>`:'<span class="up">🟢 可買</span>'}</div></div>`).join("")
+        <div class="s">13:15 量比約 ${fmt(b.vr,1)}</div><div class="s num" style="text-align:right">${b.flag?`<span class="down">⛔ 不買（${esc(b.flag)}）</span>`:'<span class="up">🟢 觀察候選</span>'}</div></div>`).join("")
         : '<div class="empty">今天收盤前沒有接近條件的股票</div>');
   }
   else if(pickKey==="MULTI"){
@@ -536,7 +547,7 @@ function renderHome(){
       + Object.entries(mh).map(([k,v])=>`${esc(k)} <b class="${cls(v.mean)}">${sign(v.mean)}${fmt(v.mean)}%</b>（${fmt0(v.n)} 筆${v.lo>0?"，扣運氣後仍贏":""}）`).join("；") + `</div>`
       : `<div class="meta" style="padding:8px 12px">同一天中 2 個以上訊號的股票；歷史上是否比只中 1 個好，穩健度檢驗跑完後會顯示在這裡。</div>`;
     $("#pickList").innerHTML = multi.map(p=>`<div class="pick" data-id="${esc(p.id)}">
-        <div><span class="n">${esc(p.name)}</span> <span class="meta">${esc(p.id)}</span> ${p.sigs.map(x=>`<span class="badge gap">${esc(x)}</span>`).join("")}${p.sigs.length===3?'<span class="badge" style="background:#f5c66b;color:#1a1200">全中</span>':""}${(p.flag||"").split("；").filter(Boolean).map(f=>`<span class="badge" style="background:#3a1a1a;color:#ff9a9a">${esc(f==="大盤空頭暫停"?"⛔ 不買（突破暫停）":f)}</span>`).join("")}${/大盤空頭暫停/.test(p.flag||"")?"":'<span class="badge" style="background:#14301f;color:#7ee2a8">🟢 可買（開盤）</span>'}</div>
+        <div><span class="n">${esc(p.name)}</span> <span class="meta">${esc(p.id)}</span> ${p.sigs.map(x=>`<span class="badge gap">${esc(x)}</span>`).join("")}${p.sigs.length===3?'<span class="badge" style="background:#f5c66b;color:#1a1200">全中</span>':""}${(p.flag||"").split("；").filter(Boolean).map(f=>`<span class="badge" style="background:#3a1a1a;color:#ff9a9a">${esc(f==="大盤空頭暫停"?"⛔ 不買（突破暫停）":f)}</span>`).join("")}${/大盤空頭暫停/.test(p.flag||"")?"":'<span class="badge" style="background:#14301f;color:#7ee2a8">🟢 觀察候選（開盤）</span>'}</div>
         <div class="num ${cls(p.chgPct)}" style="text-align:right;font-weight:600">${fmt(p.close)}<span style="font-size:12px"> ${sign(p.chgPct)}${fmt(p.chgPct)}%</span></div>
         <div class="s">${esc(p.industry)}｜量比 ${fmt(p.volRatio)}</div>
         <div class="s num" style="text-align:right">${liveOn&&stockById[p.id]?.live?`現在 <span class="${cls(stockById[p.id].chgPct)}">${sign(stockById[p.id].chgPct)}${fmt(stockById[p.id].chgPct)}%</span>`:`明日漲停 ${fmt(p.limitUp)}`}</div></div>`).join("") + hist;
@@ -547,7 +558,7 @@ function renderHome(){
         <div><span class="n">${esc(p.name)}</span> <span class="meta">${esc(p.id)}</span> <span class="badge grp">${esc(p.group)}</span>${(()=>{ const alt=(byId[p.id]?.sigs||[]).filter(x=>x!=="突破"), paused=/大盤空頭暫停/.test(p.flag||"");
           const other=(p.flag||"").split("；").filter(f=>f&&f!=="大盤空頭暫停").map(f=>`<span class="badge" style="background:#3a1a1a;color:#ff9a9a">${esc(f)}</span>`).join("");
           return other+(paused&&!alt.length?'<span class="badge" style="background:#3a1a1a;color:#ff9a9a">⛔ 不買（突破暫停）</span>'
-            :`<span class="badge" style="background:#14301f;color:#7ee2a8">🟢 可買（開盤${paused?"，"+esc(alt.join("＋"))+"訊號":""}）</span>`); })()}</div>
+            :`<span class="badge" style="background:#14301f;color:#7ee2a8">🟢 觀察候選（開盤${paused?"，"+esc(alt.join("＋"))+"訊號":""}）</span>`); })()}</div>
         <div class="num ${cls(p.chgPct)}" style="text-align:right;font-weight:600">${fmt(p.close)}<span style="font-size:12px"> ${sign(p.chgPct)}${fmt(p.chgPct)}%</span></div>
         <div class="s">${esc(p.industry)}｜${p.strategy==="跳空策略"?"跳空":p.strategy==="晨星策略"?"高於長黑中點":"突破"} ${fmt(p.sigPct)}%｜量比 ${fmt(p.volRatio)}</div>
         <div class="s num" style="text-align:right">${liveOn&&stockById[p.id]?.live?`現在 <span class="${cls(stockById[p.id].chgPct)}">${sign(stockById[p.id].chgPct)}${fmt(stockById[p.id].chgPct)}%</span>`:`明日漲停 ${fmt(p.limitUp)}`}</div></div>`).join(""); }).join("");
@@ -630,7 +641,7 @@ async function reloadLive(force){
   const load=(f,next)=>{ const sc=document.createElement("script"); sc.src=f+"?t="+Date.now();
     sc.onload=()=>{ sc.remove(); next&&next(); }; sc.onerror=()=>{ sc.remove(); next&&next(); }; document.head.appendChild(sc); };
   // 本機有 live_private.js（含實際持股）時以它為準；公開網頁上沒有這個檔
-  load("live.js",()=>load("live_private.js",()=>onLive()));
+  load("live.js",()=>onLive());
 }
 setInterval(reloadLive, D.liveUrl?30000:60000);
 setTimeout(()=>reloadLive(true), 300);
@@ -912,15 +923,16 @@ function renderSummary(){
   // 盤中監控沒在跑（電腦睡著／沒開）：先講清楚，免得以為「收盤前清單」不見了
   { const n0=new Date(Date.now()+8*3600e3), m0=n0.getUTCHours()*60+n0.getUTCMinutes(), wd0=n0.getUTCDay();
     if(wd0>=1 && wd0<=5 && m0>=9*60+5 && m0<16*60+40 && !(LV && LV.date===today))
-      L.push(`<div class="act" style="border-left-color:#f5c66b">⚠️ <b>今天還沒收到盤中資料</b>：家裡電腦可能睡著了，或「盤中監控」沒開，所以即時行情和 13:15「🟢 可買／🔴 賣」都不會出現。<br><span class="meta">請到電腦按一下鍵盤叫醒它，雙擊「盤中監控.bat」（13:35 前才有用）。今天休市就不用理會。</span></div>`); }
+      L.push(`<div class="act" style="border-left-color:#f5c66b">⚠️ <b>今天還沒收到盤中資料</b>：家裡電腦可能睡著了，或「盤中監控」沒開，所以即時行情和 13:15「🟢 觀察候選／🔴 賣」都不會出現。<br><span class="meta">請到電腦按一下鍵盤叫醒它，雙擊「盤中監控.bat」（13:35 前才有用）。今天休市就不用理會。</span></div>`); }
   // ⏰ 13:15 收盤前：今天要買／要賣（最重要，放最上面）
   const pre = liveToday ? LV.preclose : null;
   if(pre){
     const buys=(pre.buys||[]).filter(b=>!b.flag), skip=(pre.buys||[]).filter(b=>b.flag);
     let h=`<b>⏰ ${esc(pre.t)} 收盤前整理</b>（台股 13:30 收盤，要買要賣在這之前下單）<br>`;
-    h+=`🟢 <b>可買（13:30 前）</b>：`+(buys.length? buys.map(b=>`${nm2(b)} ${esc(b.id)}（${esc(b.w)}，<span class="${cls(b.pct)}">${sign(b.pct)}${fmt(b.pct)}%</span>${b.notice?"，注意股":""}）`).join("、") : "今天沒有可買的");
+    h+=`🟢 <b>觀察候選（13:30 前）</b>：`+(buys.length? buys.map(b=>`${nm2(b)} ${esc(b.id)}（${esc(b.w)}，<span class="${cls(b.pct)}">${sign(b.pct)}${fmt(b.pct)}%</span>${b.notice?"，注意股":""}）`).join("、") : "今天沒有觀察候選的");
     if(skip.length) h+=`<br>⛔ <b>不買</b>：${skip.map(b=>`${nm2(b)}（${esc(b.flag)}）`).join("、")}`;
-    if(LV.private) h+=`<br>`+((pre.sells||[]).length? `🔴 <b>賣（13:30 前）</b>：`+pre.sells.map(x=>`<b class="down">${nm2(x)}</b>（${esc(x.why)}）`).join("、") : "🟢 你的持股今天都不用賣");
+    if(LV.private && (pre.unknown||[]).length) h+=`<br>⚪ 無法判斷：${pre.unknown.map(x=>esc(x.name||x.id)).join("、")}（缺有效報價）`;
+    if(LV.private) h+=`<br>`+((pre.sells||[]).length? `🔴 <b>賣（13:30 前）</b>：`+pre.sells.map(x=>`<b class="down">${nm2(x)}</b>（${esc(x.why)}）`).join("、") : "🟢 你的持股目前未列出退出訊號；缺報價時不能判斷");
     h+=`<br><span class="meta">規則還在試用，真錢請小量；系統不會幫你下單。收盤後 16:30 才是正式訊號。</span>`;
     L.push(`<div class="act">${h}</div>`);
   }
@@ -932,12 +944,12 @@ function renderSummary(){
       +(mk&&mk.up+mk.down>0?`<br>上漲 <span class="up">${mk.up}</span> 檔、下跌 <span class="down">${mk.down}</span> 檔`+(mk.groups.length?`；最強 ${esc([...mk.groups].sort((a,b)=>b.avg-a.avg)[0].group)}、最弱 ${esc([...mk.groups].sort((a,b)=>a.avg-b.avg)[0].group)}`:""):"")+(rg&&!rg.bull?`，<b class='down'>整體偏弱（季線之下）</b>，突破暫停`:""));
   } else if(tx.length>1){ const a=tx[tx.length-1][1], b=tx[tx.length-2][1];
     row("大盤",`加權 ${fmt(a)}（<span class="${cls(a-b)}">${sign(a-b)}${fmt((a/b-1)*100)}%</span>）`+(rg?`，${rg.bull?"整體偏強（在季線之上）":"<b class='down'>整體偏弱（跌破季線）</b>"}${!rg.bull&&rg.stop&&rg.stop.length?"，"+rg.stop.join("、")+"暫停":""}`:"")); }
-  // 今天開盤可買（昨天收盤的訊號，09:01 開盤檢查）＋現在漲跌
+  // 今天開盤觀察候選（昨天收盤的訊號，09:01 開盤檢查）＋現在漲跌
   if(liveToday && (LV.open||[]).length){
     const nowPct={}; (LV.rows||[]).forEach(r=>nowPct[r.id]=r.pct);
     const okL=LV.open.filter(o=>o.ok && !o.stop), uniq=[...new Map(okL.map(o=>[o.id,o])).values()];
     const up=uniq.filter(o=>(nowPct[o.id]??0)>0).length;
-    row("今天候選",`🟢 可買（昨天收盤的訊號，規則是開盤買）${uniq.length} 檔（現在 ${up} 檔上漲）：`+uniq.slice(0,8).map(o=>`${nm2(o)} <span class="${cls(nowPct[o.id])}">${nowPct[o.id]==null?"":sign(nowPct[o.id])+fmt(nowPct[o.id])+"%"}</span>`).join("、")+(uniq.length>8?"…":"")
+    row("今天候選",`🟢 觀察候選（昨天收盤的訊號，規則是開盤買）${uniq.length} 檔（現在 ${up} 檔上漲）：`+uniq.slice(0,8).map(o=>`${nm2(o)} <span class="${cls(nowPct[o.id])}">${nowPct[o.id]==null?"":sign(nowPct[o.id])+fmt(nowPct[o.id])+"%"}</span>`).join("、")+(uniq.length>8?"…":"")
       +(LV.open.some(o=>o.stop)?`<br>⛔ 不買：${[...new Map(LV.open.filter(o=>o.stop).map(o=>[o.id,o])).values()].map(o=>nm2(o)).join("、")}（突破暫停：大盤在季線下）`:""));
   }
   // 訊號（收盤後的正式訊號）
@@ -969,8 +981,8 @@ function renderSummary(){
   let todo;
   if(wd===0||wd===6) todo="週末休市：可以看「研究」頁的每週結論，或複習名詞說明。";
   else if(m<9*60) todo="開盤前：看上方「今日策略訊號」，09:01 會推播開盤檢查（開盤就漲停的會放棄）。";
-  else if(m<13*60+15) todo="盤中：不用一直盯，電腦每分鐘監控，有異常會推 Telegram。13:15 會在這裡最上面列出「🟢 可買／🔴 賣」，Telegram 也會通知。";
-  else if(m<13*60+30) todo="收盤前：13:15 已推播「🟢 可買／🔴 賣」，要買要賣請在 13:30 前下單。";
+  else if(m<13*60+15) todo="盤中：不用一直盯，電腦每分鐘監控，有異常會推 Telegram。13:15 會在這裡最上面列出「🟢 觀察候選／🔴 賣」，Telegram 也會通知。";
+  else if(m<13*60+30) todo="收盤前：13:15 已推播「🟢 觀察候選／🔴 賣」，請先確認報價、資金與風險，候選不等於下單建議。";
   else if(m<16*60+40) todo="收盤後：16:30 會自動更新今天的訊號與帳本，約 16:35 起重新整理就看得到。";
   else todo="盤後：今天的訊號已更新，明天開盤前決定要不要照「今日策略訊號」買；賣出以持有 20 個交易日為準。";
   L.push(`<div class="todo">👉 ${todo}</div>`);
@@ -978,6 +990,28 @@ function renderSummary(){
 }
 
 renderResearch(); show(current);
+
+function renderTrials(){
+  const T=window.STRATEGY_TRIALS;
+  if(!T || !Array.isArray(T.books)){ $("#trialTable").textContent="尚未建立前進測試帳本，不能當成零風險或零損失。"; return; }
+  $("#trialDate").textContent=T.generated+"｜"+T.status;
+  if(T.books.some(b=>b.last!==D.dataDate)) $("#trialDate").textContent+="｜⚠️ 帳本日期與行情不同，請先查更新日誌";
+  $("#trialTable").innerHTML=`<table class="num"><tr><th>對照帳本（點選細節）</th><th>資料日／起點</th><th>帳戶報酬</th><th>最大回撤</th><th>股票曝險</th><th>平倉／勝率</th></tr>${T.books.map(b=>`<tr data-trial="${esc(b.key)}"><td><button class="toggle">${esc(b.label)}</button></td><td>${esc(b.last)}<br><small>起點 ${esc(b.start)}</small></td><td class="${cls(b.return_pct)}">${sign(b.return_pct)}${fmt(b.return_pct)}%</td><td>${fmt(b.max_drawdown_pct)}%</td><td>${fmt(b.exposure_pct,1)}%</td><td>${fmt0(b.closed)}筆／${b.win_pct==null?"尚無結果":fmt(b.win_pct,1)+"%"}</td></tr>`).join("")}</table>`;
+  $("#trialRules").innerHTML="<ul>"+(T.limitations||[]).map(s=>`<li>${esc(s)}</li>`).join("")+"</ul>";
+  function detail(b){
+    const pos=b.positions||[], ev=b.events||[];
+    $("#trialDetail").innerHTML=`<b>${esc(b.label)}</b>｜現金 ${fmt0(b.cash)}｜權益 ${fmt0(b.equity)}<br><span class="meta">同一支股票在本帳本只持有一次；不同帳本是不同假錢，不能加總為真實持股。</span><br>`
+      +`<b>持股 ${pos.length}檔</b>：`+(pos.length?pos.map(p=>`${esc(p.name)} ${esc(p.id)}（${esc(p.industry)}，${p.held}日，${fmt(p.unrealized_pct)}%）`).join("、"):"尚無持股")
+      +`<br><b>產業曝險</b>：`+(Object.entries(b.industry_pct||{}).map(([k,v])=>`${esc(k)} ${fmt(v,1)}%`).join("、")||"無")
+      +`<br><b>待買 ${b.pending.length}檔</b>：`+b.pending.slice(0,12).map(p=>esc(p.id)).join("、")
+      +`<details><summary>最近事件與已平倉</summary>${ev.slice().reverse().map(e=>`${esc(e.date)} ${esc(e.id)} ${esc(e.text)}`).join("<br>")}<hr>${(b.trades||[]).slice().reverse().map(t=>`${esc(t.name)} ${esc(t.id)} ${esc(t.entry)}→${esc(t.exit)} ${fmt(t.return_pct)}% ${esc(t.reason)}`).join("<br>")||"尚無平倉；不能推論勝率"}</details>`;
+    drawLineChart($("#trialChart"),[{name:b.label,color:"#f5b83d",points:b.daily.map(d=>({t:d.date,v:d.equity}))}]);
+  }
+  $("#trialTable").querySelectorAll("[data-trial]").forEach(el=>el.addEventListener("click",()=>detail(T.books.find(b=>b.key===el.dataset.trial))));
+  detail(T.books[0]);
+}
+renderTrials();
+
 let rz; window.addEventListener("resize",()=>{clearTimeout(rz); rz=setTimeout(()=>show(current),150);});
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
 })();
