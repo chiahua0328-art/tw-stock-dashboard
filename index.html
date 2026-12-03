@@ -274,6 +274,8 @@ html.big{font-size:17px}html.big body{font-size:17px}html.big .sec h2{font-size:
   <section class="view" id="v-research">
     <div class="callout" id="resCallout"></div>
 <div class="callout"><b>策略前進測試</b><br>新增帳本從建立日開始，尚未證明優於原策略；候選不代表下單建議。原七本研究帳本保留，收盤買仍有事後確認偏差。</div>
+<section class="sec"><h2>資料健康狀態 <small id="healthDate"></small></h2><div class="card" id="healthBox" style="padding:12px"></div></section>
+<section class="sec"><h2>反轉與事件策略研究 <small id="contrarianDate"></small></h2><div class="card" id="contrarianBox" style="padding:12px"></div></section>
 <section class="sec" id="trialSection"><h2>獨立前進測試 <small id="trialDate"></small></h2>
 <p class="note">手機表格可左右滑動。先看回撤與曝險，再看報酬；沒有平倉樣本時不顯示勝率。</p>
 <div class="card scroll" id="trialTable"></div>
@@ -305,7 +307,9 @@ html.big{font-size:17px}html.big body{font-size:17px}html.big .sec h2{font-size:
 <script src="live.js"></script>
 
 <script src="data.js"></script>
-<script src="strategy_trials.js?v=20261130230951"></script>
+<script src="contrarian_research.js?v=20261203154028"></script>
+<script src="system_health.js?v=20261203154028"></script>
+<script src="strategy_trials.js?v=20261203154028"></script>
 <script>
 window.addEventListener("error",e=>document.documentElement.dataset.previewError=e.message);
 (function(){
@@ -991,6 +995,31 @@ function renderSummary(){
 
 renderResearch(); show(current);
 
+function renderHealth(){
+  const H=window.SYSTEM_HEALTH;
+  if(!H){ $("#healthBox").textContent="尚無健康檢查報告；不能當成所有服務正常。"; return; }
+  $("#healthDate").textContent=H.checked||"未確認";
+  $("#healthBox").innerHTML=Object.entries(H.data_dates||{}).map(([k,v])=>`${esc(k)}：${esc(v||"缺資料")}${H.data_lags?.[k]>0?"（落後"+fmt0(H.data_lags[k])+"個交易日）":""}`).join("　")
+    +`<br>試驗帳本：${(H.trial_dates||[]).map(esc).join("、")||"缺資料"}`
+    +`<br>${(H.issues||[]).length?(H.issues||[]).map(i=>"⚠️ "+esc(i.message)).join("<br>"):"檢查當時未發現資料缺失或帳本日期不一致"}`
+    +`<br><span class="meta">${esc(H.note||"")} 備份、心跳與憑證檢查只留本機，不對外公開。</span>`;
+}
+renderHealth();
+function renderContrarian(){
+  const C=window.CONTRARIAN_RESEARCH;
+  if(!C){ $("#contrarianBox").textContent="尚未完成研究，不採用外部文章的高勝率宣稱。"; return; }
+  $("#contrarianDate").textContent=(C.generated||"")+"｜資料至 "+(C.data_through||"未確認");
+  const pct=v=>v==null?"未確認":fmt(v,1)+"%";
+  $("#contrarianBox").innerHTML=`<b>65%～80%勝率未查證；以下只是固定假說的本機回測，不是買進指令。</b><br><span class="meta">代理池按前20日成交額選前50名，不是歷史臺灣50名單，也未驗證獲利成長。每筆5萬元、含近似成本；不是帳戶報酬。</span>`
+    +(C.models||[]).map(m=>`<p><b>${esc(m.label)}</b><br>2026歷史分段 ${fmt0(m.test.n)}筆：${m.test.n<30?"樣本不足，不顯示高勝率數字":"獲利比例 "+pct(m.test.win_pct)}。</p>`).join("")
+    +`<span class="meta">下表可左右滑動查看成本後報酬與風險。</span>`
+    +`<div class="scroll"><table class="mini num"><tr><th>模型</th><th>已完成對照</th><th>2025以前勝率／筆數</th><th>2026歷史分段／筆數</th><th>平均每筆</th><th>同入口20日</th><th>最差單筆</th></tr>${(C.models||[]).map(m=>`<tr><td>${esc(m.label)}</td><td>${fmt0(m.all.n)}</td><td>${m.train.n<30?"樣本不足":pct(m.train.win_pct)}／${fmt0(m.train.n)}</td><td>${m.test.n<30?"樣本不足":pct(m.test.win_pct)}／${fmt0(m.test.n)}</td><td>${pct(m.all.avg_pct)}</td><td>${pct(m.baseline20.avg_pct)}</td><td>${pct(m.all.worst_pct)}</td></tr>`).join("")}</table></div>`
+    +`<p>退出假說：收盤確認−6%風控，次開盤退出；達+10%後次開盤賣半，剩餘跌破5日線次開盤退出，最多20日。跳空與跌停可能虧更多。</p>`
+    +`<p>12月季節性：目前只有 <b>${fmt0(C.december?.n)}個完整12月</b>，月上漲比例 ${pct(C.december?.up_pct)}。${esc(C.december?.note||"")}</p>`
+    +(C.blocked||[]).map(b=>`<p>⚪ <b>${esc(b.strategy)}</b>：${esc(b.status)}<br><span class="meta">缺少：${(b.missing||[]).map(esc).join("、")}</span></p>`).join("")
+    +`<details><summary>未成熟交易、驗證限制與資料來源</summary>${(C.models||[]).map(m=>`${esc(m.label)}：未成熟對照 ${fmt0(m.open_count)}組；未實現最差 ${pct(m.open_worst_pct)}`).join("<br>")}<ul>${(C.limitations||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${(C.sources||[]).filter(x=>String(x.url).startsWith("https://")).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a>`).join("<br>")}</details>`;
+}
+renderContrarian();
 function renderTrials(){
   const T=window.STRATEGY_TRIALS;
   if(!T || !Array.isArray(T.books)){ $("#trialTable").textContent="尚未建立前進測試帳本，不能當成零風險或零損失。"; return; }
@@ -1001,6 +1030,7 @@ function renderTrials(){
   function detail(b){
     const pos=b.positions||[], ev=b.events||[];
     $("#trialDetail").innerHTML=`<b>${esc(b.label)}</b>｜現金 ${fmt0(b.cash)}｜權益 ${fmt0(b.equity)}<br><span class="meta">同一支股票在本帳本只持有一次；不同帳本是不同假錢，不能加總為真實持股。</span><br>`
+      +(b.stale_positions?`⚠️ ${fmt0(b.stale_positions)}檔缺當日估值，不能把報酬當成最新成交結果。<br>`:"")
       +`<b>持股 ${pos.length}檔</b>：`+(pos.length?pos.map(p=>`${esc(p.name)} ${esc(p.id)}（${esc(p.industry)}，${p.held}日，${fmt(p.unrealized_pct)}%）`).join("、"):"尚無持股")
       +`<br><b>產業曝險</b>：`+(Object.entries(b.industry_pct||{}).map(([k,v])=>`${esc(k)} ${fmt(v,1)}%`).join("、")||"無")
       +`<br><b>待買 ${b.pending.length}檔</b>：`+b.pending.slice(0,12).map(p=>esc(p.id)).join("、")
