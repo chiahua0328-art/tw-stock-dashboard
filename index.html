@@ -341,12 +341,12 @@ nav.tabs{grid-template-columns:repeat(6,1fr)}
 <script src="live.js"></script>
 
 <script src="data.js"></script>
-<script src="point_in_time_audit.js?v=20261204162904"></script>
-<script src="forward_evaluation.js?v=20261204162904"></script>
-<script src="benchmark_0050.js?v=20261204162904"></script>
-<script src="contrarian_research.js?v=20261204162904"></script>
-<script src="system_health.js?v=20261204162904"></script>
-<script src="strategy_trials.js?v=20261204162904"></script>
+<script src="point_in_time_audit.js?v=20261204171004"></script>
+<script src="forward_evaluation.js?v=20261204171004"></script>
+<script src="benchmark_0050.js?v=20261204171004"></script>
+<script src="contrarian_research.js?v=20261204171004"></script>
+<script src="system_health.js?v=20261204171004"></script>
+<script src="strategy_trials.js?v=20261204171004"></script>
 <script>
 window.addEventListener("error",e=>document.documentElement.dataset.previewError=e.message);
 (function(){
@@ -961,13 +961,16 @@ function homeActions(L,fresh,minute,weekend){
   const preParts=String(pre?.t||'').split(':').map(Number),preMinute=preParts.length>=2?preParts[0]*60+preParts[1]:null;
   const entryWindow=pre?preMinute!=null&&minute>=preMinute:minute<=555;
   const current=fresh&&updated!=null&&tm>=updated&&tm-updated<=300&&quoted!=null&&tm>=quoted&&tm-quoted<=300&&entryWindow&&!weekend&&minute>=540&&minute<810;
-  const raw=pre?(pre.buys||[]).filter(b=>!b.flag):(fresh?(L.open||[]).filter(o=>o.ok&&!o.stop):[]);
-  const buys=[...new Map(raw.map(x=>[x.id,x])).values()];
-  const rows=buys.slice(0,6).map(b=>{
-    const s=stockById[b.id],q=(L.rows||[]).find(r=>r.id===b.id),price=q?.price??(s?.live?s.close:null)??b.px;
+  const formal=!!D.dataDate&&(!fresh||(minute>=810&&D.dataDate>=L.date));
+  const raw=formal?(D.picks||[]).filter(b=>!b.flag):pre?(pre.buys||[]).filter(b=>!b.flag):(fresh?(L.open||[]).filter(o=>o.ok&&!o.stop):[]);
+  const unique=new Map();for(const b of raw){if(!unique.has(b.id))unique.set(b.id,{...b,w:b.w||b.strategy||''});else{const old=unique.get(b.id);old.w+='＋'+(b.w||b.strategy||'');}}
+  const buys=[...unique.values()];
+  const rows=buys.map(b=>{
+    const s=stockById[b.id],q=(L?.rows||[]).find(r=>r.id===b.id),price=formal?b.close:q?.price??(s?.live?s.close:null)??b.px;
     return `<div class="action-row"><button data-home-stock="${esc(b.id)}">${esc(b.name||s?.name||b.id)} ${esc(b.id)}</button><br><span class="meta">${esc(b.w||b.strategy||'符合當時規則')}${price!=null?'｜參考價 '+fmt(price):''}</span></div>`;
   }).join('');
-  const buyText=buys.length?(rows+(buys.length>6?`<button class="toggle" data-go="v-monitor">另 ${buys.length-6} 檔，查看全部 →</button>`:'')):`<div class="meta">${fresh?'目前未收到符合條件的盤中候選；不代表任何股票都觀察候選。':'今日盤中資料尚未確認。'}</div>`;
+  const blocked=formal?(D.picks||[]).filter(b=>b.flag).length:0;
+  const buyText=(buys.length?rows:`<div class="meta">${formal?'本次收盤未列出符合條件的候選。':fresh?'目前未收到符合條件的盤中候選；不代表任何股票都觀察候選。':'今日盤中資料尚未確認。'}</div>`)+(blocked?`<div class="meta">另 ${blocked} 筆策略訊號因暫停或限制未列入；完整原因見監控頁。</div>`:'');
   const health=fresh&&L.private?(L.health||[]):null;
   const red=health?health.filter(h=>String(h.light).startsWith('🔴')):[];
   const unknown=health?health.filter(h=>String(h.light).startsWith('⚪')):[];
@@ -975,7 +978,7 @@ function homeActions(L,fresh,minute,weekend){
   const sell=health==null?'<div class="meta">實際持股提醒屬私人資料。請在 Telegram 傳「持股」查詢；公開頁不顯示持股明細，也不能判定你是否需賣出。</div><a class="tg-entry" href="https://t.me/TaiwanStock888_BOT" target="_blank" rel="noopener noreferrer">開啟 Telegram 查持股 →</a>':
     red.length?red.map(h=>`<div class="action-row"><button data-home-stock="${esc(h.id)}">${esc(h.name||h.id)} ${esc(h.id)}</button><br>${esc(h.why)}<br><span class="meta">${esc(h.who||'實際持股')}｜來源 ${esc(L.date)} ${esc(L.updated)}</span></div>`).join(''):
     `<div class="meta">${unknown.length||unknownPre.length?'部分持股缺有效報價，不能判定是否需退出。':health.length?'目前已收到的持股健檢未列出退出條件；不代表保證安全。':'尚無可用的持股健檢，不能判定是否需退出。'}</div>`;
-  return `<div class="action-grid"><section class="action-box buy"><h3>${current?'🟢 可買進候選（規則）':'🟡 盤中候選紀錄'}</h3><div class="meta">${pre?'觀察 '+esc(pre.t||''):fresh?'開盤檢查':'等待監控'}｜報價 ${fresh?esc(L.quoteTime||'未確認'):'未確認'}${current?'':'｜目前不作即時買進提示'}</div>${buyText}<div class="meta">候選非下單指令；最後幾分鐘仍可能失效。</div></section><section class="action-box sell"><h3>🔴 持股需賣出／退出提醒</h3>${sell}${!current&&red.length?'<div class="meta">目前非即時交易時段或資料已舊，請核對時間。</div>':''}</section></div>`;
+  return `<div class="action-grid"><section class="action-box buy"><h3>${formal?'收盤確認候選':current?'🟢 可買進候選（規則）':'🟡 盤中候選紀錄'}｜${buys.length} 檔</h3><div class="meta">${formal?esc(D.dataDate)+' 收盤訊號｜下一交易日開盤再確認成交條件':(pre?'觀察 '+esc(pre.t||''):fresh?'開盤檢查':'等待監控')+'｜報價 '+(fresh?esc(L.quoteTime||'未確認'):'未確認')+(current?'':'｜目前不作即時買進提示')}</div>${buyText}<div class="meta">候選非下單指令；${formal?'不包含策略暫停的訊號。':'最後幾分鐘仍可能失效。'}</div></section><section class="action-box sell"><h3>🔴 持股需賣出／退出提醒</h3>${sell}${!current&&red.length?'<div class="meta">目前非即時交易時段或資料已舊，請核對時間。</div>':''}</section></div>`;
 }
 
 function renderUnifiedLedgers(){
