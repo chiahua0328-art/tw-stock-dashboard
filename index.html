@@ -201,7 +201,7 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
   <dt>🟢 觀察候選</dt><dd>接近策略條件；不保證可成交或上漲。</dd>
   <dt>🟡 觀察候選（追高風險）</dt><dd>符合規則，但已經比開盤漲 5% 以上，追高要少買。</dd>
   <dt>⛔ 不買</dt><dd>漲停買不到、策略暫停（大盤在季線下的突破），或開盤就漲停。假錢帳本還是會照買來測試規則，真錢不要買。</dd>
-  <dt>🔴 賣</dt><dd>你的持股抱滿 20 個交易日（規則到期），或虧損達 7%（停損）。</dd>
+  <dt>🔴 賣</dt><dd>真錢持股符合停損或技術退出條件時提醒，不因持有滿20天就退出；20天到期只適用模擬策略帳本。私人持股分析與通知選項請在 Telegram 傳「追蹤」或「分析 股票代號」。</dd>
   <dt>🟡 注意（不用賣）</dt><dd>有警訊（急殺、跌破月線、爆量下跌、已經賺超過 15%…），但規則沒叫你賣。</dd>
   <dt>🟢 續抱</dt><dd>走勢正常，可以繼續抱。</dd>
   <dt>⚪ 不判斷</dt><dd>今天還沒有成交價，先不判斷。</dd>
@@ -306,7 +306,7 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 <div class="card" id="trialDetail" style="padding:12px;margin-top:10px"></div>
 <div class="card" style="margin-top:10px"><div class="smallchart" id="trialChart" style="height:240px"></div></div>
 <details class="card" style="margin-top:10px;padding:12px"><summary>規則、成本與驗證限制</summary><div id="trialRules"></div></details>
-</section></div><div data-panel="acct:compare" hidden><section class="sec"><h2>同本金 0050 對照</h2><div class="card scroll" id="benchmarkBox" style="padding:12px"></div></section></div><div data-panel="acct:personal" hidden><section class="sec"><h2>Telegram 買賣帳本</h2><div class="card ledger-privacy" id="personalLedger"><b>你的實際交易紀錄</b><p>在 Telegram 傳「買 2330 1005 1000」或「賣 2330 1030 1000」記錄；數量為股數。傳「持股」看目前持倉，傳「紀錄」看買賣歷程。</p><a class="tg-entry" id="telegramLedgerLink" href="https://t.me/TaiwanStock888_BOT" target="_blank" rel="noopener noreferrer">開啟 Telegram 買賣帳本 →</a><p class="meta">只記錄，不會向券商下單。公開頁不載入個人買賣、成本與使用者資料。</p></div></section></div></section>
+</section></div><div data-panel="acct:compare" hidden><section class="sec"><h2>同本金 0050 對照</h2><div class="card scroll" id="benchmarkBox" style="padding:12px"></div></section></div><div data-panel="acct:personal" hidden><section class="sec"><h2>Telegram 買賣帳本</h2><div class="card ledger-privacy" id="personalLedger"><b>你的實際交易紀錄</b><p>在 Telegram 傳「買 2330 1005 1000」或「賣 2330 1030 1000」記錄；數量為股數。傳「持股」看目前持倉，傳「紀錄」看買賣歷程。</p><p>買進後持續追蹤至全部賣出，不因20天到期退出。傳「追蹤」選擇每檔的全部提醒／只收風險／關閉，並可標記長期持有；傳「分析 2330」查最新分析快照。關閉通知包含停損提醒。</p><a class="tg-entry" id="telegramLedgerLink" href="https://t.me/TaiwanStock888_BOT" target="_blank" rel="noopener noreferrer">開啟 Telegram 買賣帳本 →</a><p class="meta">只記錄，不會向券商下單。公開頁不載入個人買賣、成本與使用者資料。</p></div></section></div></section>
 
   <section class="view" id="v-research"><div class="pageintro"><h2>研究與驗證</h2><p>前瞻驗收、歷史研究及資料缺口分開查看；歷史表現不代表驗收通過。</p></div><div class="toolbar subnav" aria-label="research分區"><button class="chip" data-panel-group="research" data-panel-key="forward">驗收進度</button><button class="chip" data-panel-group="research" data-panel-key="history">歷史研究</button><button class="chip" data-panel-group="research" data-panel-key="data">資料狀態</button></div><div data-panel="research:forward"><section class="sec"><h2>固定前瞻驗收門檻</h2><div class="card" id="forwardBox" style="padding:12px"></div></section></div><div data-panel="research:history" hidden>
     <div class="callout" id="resCallout"></div>
@@ -341,12 +341,12 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 <script src="live.js"></script>
 
 <script src="data.js"></script>
-<script src="point_in_time_audit.js?v=20261204171431"></script>
-<script src="forward_evaluation.js?v=20261204171431"></script>
-<script src="benchmark_0050.js?v=20261204171431"></script>
-<script src="contrarian_research.js?v=20261204171431"></script>
-<script src="system_health.js?v=20261204171431"></script>
-<script src="strategy_trials.js?v=20261204171431"></script>
+<script src="point_in_time_audit.js?v=20261204173527"></script>
+<script src="forward_evaluation.js?v=20261204173527"></script>
+<script src="benchmark_0050.js?v=20261204173527"></script>
+<script src="contrarian_research.js?v=20261204173527"></script>
+<script src="system_health.js?v=20261204173527"></script>
+<script src="strategy_trials.js?v=20261204173527"></script>
 <script>
 window.addEventListener("error",e=>document.documentElement.dataset.previewError=e.message);
 (function(){
