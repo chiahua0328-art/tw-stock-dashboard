@@ -242,7 +242,7 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
     
     
     
-  <section class="sec"><h2>多訊號重點 <small id="multiDate"></small></h2><div class="card" id="multiOverview"></div></section><div class="sec"><h2 data-h="pick">今日策略訊號（觀察用） <small id="pickNote"></small></h2>
+  <section class="sec"><h2>多訊號重點 <small id="multiDate"></small></h2><p class="note" style="margin:0 0 8px">✅ 規則符合　⛔ 策略停用　⚪ 資料不足；有效不代表保證上漲。</p><div class="card" id="multiOverview"></div></section><div class="sec"><h2 data-h="pick">今日策略訊號（觀察用） <small id="pickNote"></small></h2>
       <div class="toolbar" id="pickBar" style="padding:0 0 8px"></div><div class="card" id="pickList"></div></div><div class="note" id="monitorEmpty"></div><div class="sec" id="liveSec" hidden><h2 data-h="live">盤中監控</h2><div class="meta num" id="liveNote" style="margin:-4px 0 8px"></div>
       <div class="card" id="liveList"></div>
       <h2 style="margin-top:12px" data-h="alert">提醒 <small><span id="alertDate"></span> 最新在上</small></h2>
@@ -341,12 +341,12 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 <script src="live.js"></script>
 
 <script src="data.js"></script>
-<script src="point_in_time_audit.js?v=20261204222313"></script>
-<script src="forward_evaluation.js?v=20261204222313"></script>
-<script src="benchmark_0050.js?v=20261204222313"></script>
-<script src="contrarian_research.js?v=20261204222313"></script>
-<script src="system_health.js?v=20261204222313"></script>
-<script src="strategy_trials.js?v=20261204222313"></script>
+<script src="point_in_time_audit.js?v=20261204223339"></script>
+<script src="forward_evaluation.js?v=20261204223339"></script>
+<script src="benchmark_0050.js?v=20261204223339"></script>
+<script src="contrarian_research.js?v=20261204223339"></script>
+<script src="system_health.js?v=20261204223339"></script>
+<script src="strategy_trials.js?v=20261204223339"></script>
 <script>
 window.addEventListener("error",e=>document.documentElement.dataset.previewError=e.message);
 (function(){
@@ -566,7 +566,7 @@ function renderHome(){
   const tiers=[["跳空策略","跳空"],["晨星策略","晨星"],["突破策略","突破"]];
   const short={"跳空策略":"跳空","晨星策略":"晨星","突破策略":"突破"};
   const byId={}; picks.forEach(p=>{const group=byId[p.id]=byId[p.id]||{...p,sigs:[],sigFlags:{}};const name=short[p.strategy]||p.strategy;if(!group.sigs.includes(name))group.sigs.push(name);group.sigFlags[name]=p.flag||"";});
-  const signalBadges=p=>p.sigs.map(name=>{const flag=p.sigFlags[name];return flag?`<span class="badge" style="background:#3a2512;color:#ffd185" title="${esc(flag)}">⛔ ${esc(name)}${flag.includes("暫停")?"暫停":"受限"}</span>`:`<span class="badge gap">${esc(name)}</span>`;}).join("")+(()=>{const active=p.sigs.filter(name=>!p.sigFlags[name]);return active.length?`<span class="badge" style="background:#14301f;color:#7ee2a8">${esc(active.join("＋"))}符合規則</span>`:'<span class="badge" style="background:#3a2512;color:#ffd185">⛔ 無可用訊號</span>';})();
+  const signalBadges=p=>p.sigs.map(name=>{const flag=p.sigFlags[name];return flag?`<span class="badge" style="background:#3a2512;color:#ffd185" title="${esc(flag)}">⛔ ${esc(name)}${flag.includes("暫停")?"暫停":"受限"}</span>`:`<span class="badge" style="background:#14301f;color:#7ee2a8">✅ ${esc(name)}有效</span>`;}).join("")+(()=>{const active=p.sigs.filter(name=>!p.sigFlags[name]);return active.length?`<span class="badge" style="background:#14301f;color:#7ee2a8">${esc(active.join("＋"))}符合規則</span>`:'<span class="badge" style="background:#3a2512;color:#ffd185">⛔ 無可用訊號</span>';})();
   const multi=Object.values(byId).filter(x=>x.sigs.length>=2).sort((a,b)=>b.sigs.length-a.sigs.length||b.chgPct-a.chgPct);
   const LVp=window.LIVE, preNow = LVp && LVp.date===todayStr() && LVp.preclose && !(picks[0] && picks[0].date===todayStr()) ? LVp.preclose : null;
   const okKey = pickKey==="PRE" ? !!preNow : pickKey==="MULTI" ? multi.length>0 : tiers.some(([t])=>t===pickKey && picks.some(p=>p.strategy===t));
