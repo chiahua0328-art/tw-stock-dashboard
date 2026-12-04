@@ -341,12 +341,12 @@ nav.tabs{grid-template-columns:repeat(6,1fr)}
 <script src="live.js"></script>
 
 <script src="data.js"></script>
-<script src="point_in_time_audit.js?v=20261204162815"></script>
-<script src="forward_evaluation.js?v=20261204162815"></script>
-<script src="benchmark_0050.js?v=20261204162815"></script>
-<script src="contrarian_research.js?v=20261204162815"></script>
-<script src="system_health.js?v=20261204162815"></script>
-<script src="strategy_trials.js?v=20261204162815"></script>
+<script src="point_in_time_audit.js?v=20261204162904"></script>
+<script src="forward_evaluation.js?v=20261204162904"></script>
+<script src="benchmark_0050.js?v=20261204162904"></script>
+<script src="contrarian_research.js?v=20261204162904"></script>
+<script src="system_health.js?v=20261204162904"></script>
+<script src="strategy_trials.js?v=20261204162904"></script>
 <script>
 window.addEventListener("error",e=>document.documentElement.dataset.previewError=e.message);
 (function(){
@@ -956,8 +956,11 @@ function expectedDataDate(){
 function homeActions(L,fresh,minute,weekend){
   const nowSeconds=new Date(Date.now()+8*3600e3),tm=nowSeconds.getUTCHours()*3600+nowSeconds.getUTCMinutes()*60+nowSeconds.getUTCSeconds();
   const parts=String(L?.updated||'').split(':').map(Number),updated=parts.length>=2?parts[0]*3600+parts[1]*60+(parts[2]||0):null;
-  const current=fresh&&updated!=null&&tm>=updated&&tm-updated<=300&&!weekend&&minute>=540&&minute<810;
   const pre=fresh?L.preclose:null;
+  const quoteParts=String(L?.quoteTime||'').split(':').map(Number),quoted=quoteParts.length>=2?quoteParts[0]*3600+quoteParts[1]*60+(quoteParts[2]||0):null;
+  const preParts=String(pre?.t||'').split(':').map(Number),preMinute=preParts.length>=2?preParts[0]*60+preParts[1]:null;
+  const entryWindow=pre?preMinute!=null&&minute>=preMinute:minute<=555;
+  const current=fresh&&updated!=null&&tm>=updated&&tm-updated<=300&&quoted!=null&&tm>=quoted&&tm-quoted<=300&&entryWindow&&!weekend&&minute>=540&&minute<810;
   const raw=pre?(pre.buys||[]).filter(b=>!b.flag):(fresh?(L.open||[]).filter(o=>o.ok&&!o.stop):[]);
   const buys=[...new Map(raw.map(x=>[x.id,x])).values()];
   const rows=buys.slice(0,6).map(b=>{
