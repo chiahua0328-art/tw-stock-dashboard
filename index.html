@@ -163,6 +163,18 @@ nav.tabs{grid-template-columns:repeat(6,1fr)}
 .benchmark-card h3{font-size:14px;margin:0 0 8px;line-height:1.6}.benchmark-values{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;font-size:12px}.benchmark-values b{display:block;font-size:17px;margin-top:4px}
 .sec h2{flex-wrap:wrap;gap:5px}.sec h2 small{overflow-wrap:anywhere}
 @media(max-width:600px){.home-facts{grid-template-columns:1fr}.home-fact{display:grid;grid-template-columns:82px 1fr;gap:0 8px}.home-fact strong{margin:0;font-size:16px}.home-fact .meta:last-child{grid-column:2}.home-links{grid-template-columns:repeat(2,1fr)}.benchmark-cards{grid-template-columns:1fr}#sumBox{padding:14px}.home-head b{font-size:25px}}
+
+.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.action-box{border:1px solid var(--line);border-radius:10px;padding:13px;min-width:0}
+.action-box h3{font-size:16px;margin:0 0 8px}.action-box.buy{border-top:3px solid #20c06a}.action-box.sell{border-top:3px solid #ff4d4f}
+.action-row{padding:10px 0;border-bottom:1px solid var(--line);line-height:1.7}.action-row:last-child{border-bottom:0}
+.action-row button{color:var(--blue);background:none;border:0;font-weight:600;cursor:pointer;padding:0;text-align:left}
+.ledger-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 16px}
+.ledger-card{font:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:12px;text-align:left;cursor:pointer;min-width:0}
+.ledger-card.on{border-color:var(--gold);background:#1e1b13}.ledger-card b{display:block;font-size:14px;line-height:1.6}.ledger-card span{display:block;font-size:12px;margin-top:5px}
+.tg-entry{display:inline-block;color:var(--blue);border:1px solid var(--line);border-radius:8px;text-decoration:none;padding:9px 12px;margin:8px 0;min-height:40px}
+#acctBar,#trialTable{display:none}.ledger-privacy{padding:14px;line-height:1.8}
+@media(max-width:600px){.action-grid{grid-template-columns:1fr}.ledger-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ledger-card{padding:10px}}
 </style>
 </head>
 <body>
@@ -274,7 +286,7 @@ nav.tabs{grid-template-columns:repeat(6,1fr)}
     <div class="sec"><h2 data-h="sacct">模擬帳本狀態</h2><div class="card verdict" id="sAcct"></div></div>
   </section>
 
-  <section class="view" id="v-acct"><div class="pageintro"><h2>模擬帳本</h2><p>原七本與新五本各自獨立；報酬、持倉及0050對照集中在這裡。</p></div><div class="toolbar subnav" aria-label="acct分區"><button class="chip" data-panel-group="acct" data-panel-key="original">原七本帳本</button><button class="chip" data-panel-group="acct" data-panel-key="trials">新五本試驗</button><button class="chip" data-panel-group="acct" data-panel-key="compare">0050對照</button></div><div data-panel="acct:original"><div class="sec"><h2 data-h="ledger">模擬帳本 <small>點一下看明細</small></h2><div class="card" id="ledgerMini"></div></div>
+  <section class="view" id="v-acct"><div class="pageintro"><h2>帳本</h2><p>所有模擬帳本集中選擇；各帳本資金與規則仍各自計算，不合併損益。</p></div><div class="toolbar subnav" aria-label="acct分區"><button class="chip" data-panel-group="acct" data-panel-key="original">全部帳本</button><button class="chip" data-panel-group="acct" data-panel-key="compare">0050對照</button><button class="chip" data-panel-group="acct" data-panel-key="personal">Telegram買賣</button></div><div class="ledger-grid" id="unifiedLedgers"></div><div data-panel="acct:original"><div hidden><div class="sec"><h2 data-h="ledger">模擬帳本 <small>點一下看明細</small></h2><div class="card" id="ledgerMini"></div></div></div>
     <div class="toolbar" id="acctBar"></div>
     <div class="callout" id="acctHint" style="display:none;margin-top:0"></div>
     <div class="kpis num" id="kpis"></div>
@@ -290,7 +302,7 @@ nav.tabs{grid-template-columns:repeat(6,1fr)}
 <div class="card" id="trialDetail" style="padding:12px;margin-top:10px"></div>
 <div class="card" style="margin-top:10px"><div class="smallchart" id="trialChart" style="height:240px"></div></div>
 <details class="card" style="margin-top:10px;padding:12px"><summary>規則、成本與驗證限制</summary><div id="trialRules"></div></details>
-</section></div><div data-panel="acct:compare" hidden><section class="sec"><h2>同本金 0050 對照</h2><div class="card scroll" id="benchmarkBox" style="padding:12px"></div></section></div></section>
+</section></div><div data-panel="acct:compare" hidden><section class="sec"><h2>同本金 0050 對照</h2><div class="card scroll" id="benchmarkBox" style="padding:12px"></div></section></div><div data-panel="acct:personal" hidden><section class="sec"><h2>Telegram 買賣帳本</h2><div class="card ledger-privacy" id="personalLedger"><b>你的實際交易紀錄</b><p>在 Telegram 傳「買 2330 1005 1000」或「賣 2330 1030 1000」記錄；數量為股數。傳「持股」看目前持倉，傳「紀錄」看買賣歷程。</p><a class="tg-entry" id="telegramLedgerLink" href="https://t.me/TaiwanStock888_BOT" target="_blank" rel="noopener noreferrer">開啟 Telegram 買賣帳本 →</a><p class="meta">只記錄，不會向券商下單。公開頁不載入個人買賣、成本與使用者資料。</p></div></section></div></section>
 
   <section class="view" id="v-research"><div class="pageintro"><h2>研究與驗證</h2><p>前瞻驗收、歷史研究及資料缺口分開查看；歷史表現不代表驗收通過。</p></div><div class="toolbar subnav" aria-label="research分區"><button class="chip" data-panel-group="research" data-panel-key="forward">驗收進度</button><button class="chip" data-panel-group="research" data-panel-key="history">歷史研究</button><button class="chip" data-panel-group="research" data-panel-key="data">資料狀態</button></div><div data-panel="research:forward"><section class="sec"><h2>固定前瞻驗收門檻</h2><div class="card" id="forwardBox" style="padding:12px"></div></section></div><div data-panel="research:history" hidden>
     <div class="callout" id="resCallout"></div>
@@ -329,12 +341,12 @@ nav.tabs{grid-template-columns:repeat(6,1fr)}
 <script src="live.js"></script>
 
 <script src="data.js"></script>
-<script src="point_in_time_audit.js?v=20261204155606"></script>
-<script src="forward_evaluation.js?v=20261204155606"></script>
-<script src="benchmark_0050.js?v=20261204155606"></script>
-<script src="contrarian_research.js?v=20261204155606"></script>
-<script src="system_health.js?v=20261204155606"></script>
-<script src="strategy_trials.js?v=20261204155606"></script>
+<script src="point_in_time_audit.js?v=20261204162815"></script>
+<script src="forward_evaluation.js?v=20261204162815"></script>
+<script src="benchmark_0050.js?v=20261204162815"></script>
+<script src="contrarian_research.js?v=20261204162815"></script>
+<script src="system_health.js?v=20261204162815"></script>
+<script src="strategy_trials.js?v=20261204162815"></script>
 <script>
 window.addEventListener("error",e=>document.documentElement.dataset.previewError=e.message);
 (function(){
@@ -940,6 +952,50 @@ function expectedDataDate(){
   while(d.getUTCDay()===0||d.getUTCDay()===6) d=new Date(d-864e5);
   return d.toISOString().slice(0,10);
 }
+
+function homeActions(L,fresh,minute,weekend){
+  const nowSeconds=new Date(Date.now()+8*3600e3),tm=nowSeconds.getUTCHours()*3600+nowSeconds.getUTCMinutes()*60+nowSeconds.getUTCSeconds();
+  const parts=String(L?.updated||'').split(':').map(Number),updated=parts.length>=2?parts[0]*3600+parts[1]*60+(parts[2]||0):null;
+  const current=fresh&&updated!=null&&tm>=updated&&tm-updated<=300&&!weekend&&minute>=540&&minute<810;
+  const pre=fresh?L.preclose:null;
+  const raw=pre?(pre.buys||[]).filter(b=>!b.flag):(fresh?(L.open||[]).filter(o=>o.ok&&!o.stop):[]);
+  const buys=[...new Map(raw.map(x=>[x.id,x])).values()];
+  const rows=buys.slice(0,6).map(b=>{
+    const s=stockById[b.id],q=(L.rows||[]).find(r=>r.id===b.id),price=q?.price??(s?.live?s.close:null)??b.px;
+    return `<div class="action-row"><button data-home-stock="${esc(b.id)}">${esc(b.name||s?.name||b.id)} ${esc(b.id)}</button><br><span class="meta">${esc(b.w||b.strategy||'符合當時規則')}${price!=null?'｜參考價 '+fmt(price):''}</span></div>`;
+  }).join('');
+  const buyText=buys.length?(rows+(buys.length>6?`<button class="toggle" data-go="v-monitor">另 ${buys.length-6} 檔，查看全部 →</button>`:'')):`<div class="meta">${fresh?'目前未收到符合條件的盤中候選；不代表任何股票都觀察候選。':'今日盤中資料尚未確認。'}</div>`;
+  const health=fresh&&L.private?(L.health||[]):null;
+  const red=health?health.filter(h=>String(h.light).startsWith('🔴')):[];
+  const unknown=health?health.filter(h=>String(h.light).startsWith('⚪')):[];
+  const unknownPre=fresh&&L.private?(L.preclose?.unknown||[]):[];
+  const sell=health==null?'<div class="meta">實際持股提醒屬私人資料。請在 Telegram 傳「持股」查詢；公開頁不顯示持股明細，也不能判定你是否需賣出。</div><a class="tg-entry" href="https://t.me/TaiwanStock888_BOT" target="_blank" rel="noopener noreferrer">開啟 Telegram 查持股 →</a>':
+    red.length?red.map(h=>`<div class="action-row"><button data-home-stock="${esc(h.id)}">${esc(h.name||h.id)} ${esc(h.id)}</button><br>${esc(h.why)}<br><span class="meta">${esc(h.who||'實際持股')}｜來源 ${esc(L.date)} ${esc(L.updated)}</span></div>`).join(''):
+    `<div class="meta">${unknown.length||unknownPre.length?'部分持股缺有效報價，不能判定是否需退出。':health.length?'目前已收到的持股健檢未列出退出條件；不代表保證安全。':'尚無可用的持股健檢，不能判定是否需退出。'}</div>`;
+  return `<div class="action-grid"><section class="action-box buy"><h3>${current?'🟢 可買進候選（規則）':'🟡 盤中候選紀錄'}</h3><div class="meta">${pre?'觀察 '+esc(pre.t||''):fresh?'開盤檢查':'等待監控'}｜報價 ${fresh?esc(L.quoteTime||'未確認'):'未確認'}${current?'':'｜目前不作即時買進提示'}</div>${buyText}<div class="meta">候選非下單指令；最後幾分鐘仍可能失效。</div></section><section class="action-box sell"><h3>🔴 持股需賣出／退出提醒</h3>${sell}${!current&&red.length?'<div class="meta">目前非即時交易時段或資料已舊，請核對時間。</div>':''}</section></div>`;
+}
+
+function renderUnifiedLedgers(){
+  const box=document.querySelector('#unifiedLedgers');if(!box)return;
+  const chosen=store.get('unifiedLedger',acctMode),T=window.STRATEGY_TRIALS;
+  const books=ACCTS.filter(a=>!a.replay).map(a=>({key:a.key,label:a.title.replace('全上市｜','').replace('｜正式',''),date:a.daily.at(-1)?.Date||a.start,ret:a.daily.at(-1)?.Return_Pct,positions:a.positions.length}));
+  for(const b of T?.books||[])books.push({key:'trial:'+b.key,label:b.label,date:b.last,ret:b.return_pct,positions:(b.positions||[]).length});
+  box.innerHTML=books.map(b=>`<button class="ledger-card ${chosen===b.key?'on':''}" data-ledger="${esc(b.key)}"><b>${esc(b.label)}</b><span class="${cls(b.ret)}">${sign(b.ret)}${fmt(b.ret)}%｜持股 ${b.positions} 檔</span><span class="meta">資料 ${esc(b.date||'未確認')}</span></button>`).join('')+'<button class="ledger-card" data-ledger="personal:telegram"><b>我的買賣（Telegram）</b><span>買進／賣出紀錄操作入口</span><span class="meta">私人明細只在 Telegram 查看</span></button>';
+}
+
+function chooseLedger(key){
+  if(key==='personal:telegram'){selectPanel('acct','personal');return;}
+  store.set('unifiedLedger',key);
+  if(key.startsWith('trial:')){
+    selectPanel('acct','trials');
+    const row=[...document.querySelectorAll('#trialTable [data-trial]')].find(x=>x.dataset.trial===key.slice(6));
+    if(row)row.querySelector('button')?.click();
+  }else if(ACCTS.some(a=>a.key===key)){
+    acctMode=key;store.set('acctKey',key);pickAcct();selectPanel('acct','original');
+  }
+  renderUnifiedLedgers();
+}
+
 function renderSummary(){
   const exp=expectedDataDate(),stale=!!(D.dataDate&&D.dataDate<exp);
   $('#staleWarn').hidden=!stale;
@@ -963,6 +1019,7 @@ function renderSummary(){
   $('#sumBox').innerHTML=`<div class="home-head"><div><span class="meta">加權指數</span><br><b>${fmt(price)}</b></div><strong class="${cls(pct)}">${pct==null?'未確認':sign(pct)+fmt(pct)+'%'}</strong></div>`
     +`<div class="home-time">${useLive?esc(L.date)+' 報價 '+esc(L.quoteTime||'時間未確認'):'收盤資料 '+esc(D.dataDate||'未確認')}｜日更／帳本 ${esc(D.dataDate||'未確認')}</div>`
     +`<div class="home-status">${rg?rg.bull?'大盤在季線上方':'大盤在季線下方；'+esc((rg.stop||[]).join('、')||'突破')+'策略暫停':'大盤趨勢資料未確認'}。${fresh?'':'今日盤中資料尚未確認；'}只供觀察與模擬，不下單。</div>`
+    +homeActions(L,fresh,minute,weekend)
     +(warningText?`<div class="home-status">今日需留意（${esc(warning.t)}）：${esc(warningText)}<br><span class="meta">完整內容及後續提醒見監控頁。</span></div>`:'')
     +`<div class="home-facts"><div class="home-fact"><span class="meta">策略候選</span><strong>${preCount!=null&&!after&&!weekend&&minute>=540?'盤中觀察 '+preCount+' 檔':'收盤訊號 '+unique+' 檔'}</strong><span class="meta">${preCount!=null&&!after&&!weekend&&minute>=540?'當時條件可能變動':'訊號日期 '+esc(picks[0]?.date||D.dataDate||'未確認')}；明細見監控</span></div>`
     +`<div class="home-fact"><span class="meta">最新提醒</span><strong>${latest?esc(latest.t)+'｜'+esc(latest.msg.split('\n')[0].slice(0,22)):'今日尚無已收到的提醒'}</strong><span class="meta">${fresh?'今日已記錄 '+alerts.length+' 則':'無資料不代表沒有風險'}</span></div>`
@@ -974,16 +1031,19 @@ function selectPanel(group,key){
   const target=document.querySelector(`[data-panel="${group}:${key}"]`);
   if(!target)return;
   document.querySelectorAll(`[data-panel^="${group}:"]`).forEach(x=>x.hidden=x!==target);
-  document.querySelectorAll(`[data-panel-group="${group}"]`).forEach(x=>{const on=x.dataset.panelKey===key;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on));});
+  document.querySelectorAll(`[data-panel-group="${group}"]`).forEach(x=>{const on=x.dataset.panelKey===key||(group==='acct'&&key==='trials'&&x.dataset.panelKey==='original');x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on));});
   store.set('panel:'+group,key);
+  if(group==='acct'){const list=document.querySelector('#unifiedLedgers');if(list)list.hidden=!['original','trials'].includes(key);renderUnifiedLedgers();}
   if(group==='acct'&&key==='trials'&&typeof renderTrials==='function')renderTrials();
   if(group==='acct'&&key==='original'){renderAcct();renderAcctChart();}
 }
 function initLayout(){
   document.addEventListener('change',e=>{if(e.target.id==='benchmarkFilter')document.querySelectorAll('.benchmark-card').forEach(x=>x.hidden=x.dataset.kind!==e.target.value);});
   document.addEventListener('click',e=>{
+    const book=e.target.closest('[data-ledger]');if(book){chooseLedger(book.dataset.ledger);return;}
+    const stock=e.target.closest('[data-home-stock]');if(stock){openStock(stock.dataset.homeStock);return;}
     const pane=e.target.closest('[data-panel-group]');
-    if(pane){selectPanel(pane.dataset.panelGroup,pane.dataset.panelKey);return;}
+    if(pane){if(pane.dataset.panelGroup==='acct'&&pane.dataset.panelKey==='original')chooseLedger(store.get('unifiedLedger',acctMode));else selectPanel(pane.dataset.panelGroup,pane.dataset.panelKey);return;}
     const go=e.target.closest('[data-go]');
     if(go){show(go.dataset.go);if(go.dataset.pane)selectPanel('research',go.dataset.pane);window.scrollTo(0,0);}
   });
@@ -998,7 +1058,7 @@ renderResearch(); show(current);
 function renderValidation(){
   const B=window.BENCHMARK_0050,F=window.FORWARD_EVALUATION,P=window.PIT_AUDIT;
   const pct=v=>v==null?'未確認':fmt(v,2)+'%';
-  $('#benchmarkBox').innerHTML=B?`<p>相同起訖日與起始本金；0050初始投入50%或100%，其餘現金。含近似成本及股利應收；曝險不同，不是同風險。</p><label class="meta" for="benchmarkFilter">選擇帳本組別 </label><select id="benchmarkFilter" class="chip"><option value="trial">新五本試驗</option><option value="legacy">原七本帳本</option></select><div class="benchmark-cards" style="margin-top:12px">${B.comparisons.map(b=>`<article class="benchmark-card" data-kind="${b.key.startsWith('trial_')?'trial':'legacy'}" ${b.key.startsWith('trial_')?'':'hidden'}><h3>${esc(b.label)}</h3><div class="meta">${esc(b.start)}～${esc(b.last)}<br>起始本金 ${fmt0(b.capital)} 元</div><div class="benchmark-values"><span>帳本報酬<b class="${cls(b.return_pct)}">${pct(b.return_pct)}</b></span><span>0050半倉<b>${pct(B.series[b.benchmark50]?.return_pct)}</b></span><span>0050全倉<b>${pct(B.series[b.benchmark100]?.return_pct)}</b></span></div></article>`).join('')}</div>`:'基準資料不足，不能判定優於0050。';
+  $('#benchmarkBox').innerHTML=B?`<p>所有帳本的同本金0050對照。相同起訖日與起始本金；含近似成本及股利應收，曝險不同，不是同風險。</p><div class="benchmark-cards">${B.comparisons.map(b=>`<article class="benchmark-card"><h3>${esc(b.label)}</h3><div class="meta">${esc(b.start)}～${esc(b.last)}｜本金 ${fmt0(b.capital)} 元</div><div class="benchmark-values"><span>帳本報酬<b class="${cls(b.return_pct)}">${pct(b.return_pct)}</b></span><span>0050半倉<b>${pct(B.series[b.benchmark50]?.return_pct)}</b></span><span>0050全倉<b>${pct(B.series[b.benchmark100]?.return_pct)}</b></span></div></article>`).join('')}</div>`:'基準資料不足，不能判定優於0050。';
   $('#forwardBox').innerHTML=F?`<b>自 ${esc(F.policy.active_from)} 起凍結，禁止事後調低門檻。</b><p>至少 ${fmt0(F.policy.min_calendar_days)}天、${fmt0(F.policy.min_trading_days)}個交易日、${fmt0(F.policy.min_closed_new_entries)}筆新進場平倉、跨${fmt0(F.policy.min_entry_quarters)}季；淨期望值為正、回撤不超過${Math.abs(F.policy.max_drawdown_pct)}%、優於同期0050半倉，且無資料缺漏。通過也只待人工複核，不自動採用。</p>`+F.books.map(b=>`<p>${esc(b.label)}：${esc(b.status)}（已平倉${fmt0(b.closed_samples||0)}筆）</p>`).join(''):'缺少凍結政策，不能宣稱已通過驗收。';
   $('#pitBox').innerHTML=P?`<b>⚠️ ${esc(P.status)}</b><p>目前 ${fmt0(P.companies)}家公司、${fmt0(P.financial_versions)}份財報版本；完整歷史成分快照 ${fmt0(P.complete_membership_snapshots)}份。首次觀測：${esc(P.earliest_available_at||'未確認')}。</p>`+Object.entries(P.membership_coverage||{}).map(([k,v])=>`${esc(k)}：覆蓋${fmt0(v.covered_market_days)}／${fmt0(v.required_market_days)}個交易日`).join('　')+`<p>${(P.gaps||[]).map(esc).join('；')}。</p><span class="meta">今日取得的財報不回填成過去已知；出表日期不是財報公布時間；ETF持股不冒充指數成分。</span>`:'歷史時點資料未確認，不應採用歷史成分或獲利成長濾網。';
 }
