@@ -146,7 +146,7 @@ html.big{font-size:17px}html.big body{font-size:17px}html.big .sec h2{font-size:
 @media (min-width:900px){main{max-width:1100px;margin:0 auto}.chartbox{height:500px}}
 
 [data-panel][hidden]{display:none!important}
-nav.tabs{grid-template-columns:repeat(6,1fr)}
+nav.tabs{grid-template-columns:repeat(5,1fr)}
 .subnav{padding-top:14px;padding-bottom:10px;gap:8px;flex-wrap:wrap;overflow:visible}
 .subnav .chip{min-height:38px}
 .pageintro{margin:16px 16px 0}.pageintro h2{margin:0;font-size:21px;color:var(--text)}
@@ -242,7 +242,11 @@ nav.tabs{grid-template-columns:repeat(6,1fr)}
     
     
     
-  <p class="note">首頁只列重點；完整候選、提醒、帳本和研究請由上方捷徑或下方分頁查看。</p></section>
+  <section class="sec"><h2>多訊號重點 <small id="multiDate"></small></h2><div class="card" id="multiOverview"></div></section><div class="sec"><h2 data-h="pick">今日策略訊號（觀察用） <small id="pickNote"></small></h2>
+      <div class="toolbar" id="pickBar" style="padding:0 0 8px"></div><div class="card" id="pickList"></div></div><div class="note" id="monitorEmpty"></div><div class="sec" id="liveSec" hidden><h2 data-h="live">盤中監控</h2><div class="meta num" id="liveNote" style="margin:-4px 0 8px"></div>
+      <div class="card" id="liveList"></div>
+      <h2 style="margin-top:12px" data-h="alert">提醒 <small><span id="alertDate"></span> 最新在上</small></h2>
+      <div class="card" id="alertList"></div></div></section>
 
   <section class="view" id="v-quotes"><div class="sec" id="idxSec"><h2 data-h="idx">大盤</h2><div class="card">
       <div class="idx"><div><div class="meta">加權指數</div><div class="v num" id="idxVal">—</div></div><div class="num" id="idxChg"></div></div>
@@ -324,16 +328,12 @@ nav.tabs{grid-template-columns:repeat(6,1fr)}
       <p class="note" style="margin:8px 0 0">162 組（18 種進場 × 9 種出場）中，樣本外仍成立者；已扣滑價、手續費、證交稅。訓練期 2023-10～2025-12，測試期 2026。</p></div></details>
     <details class="research-fold"><summary>大盤濾網研究原始報告</summary><div class="sec"><h2>大盤濾網研究原始報告 <small>點開</small></h2><details class="card"><summary class="meta" style="padding:10px 12px;cursor:pointer">展開</summary><pre id="vsum"></pre></details></div></details>
   </div><div data-panel="research:data" hidden><section class="sec"><h2>資料健康狀態 <small id="healthDate"></small></h2><div class="card" id="healthBox" style="padding:12px"></div></section><section class="sec"><h2>歷史資料可用性</h2><div class="card" id="pitBox" style="padding:12px"></div></section></div></section>
-<section class="view" id="v-monitor"><div class="pageintro"><h2>候選與監控</h2><p>盤中觀察、正式收盤訊號與提醒分開標示；清單不代表下單指令。</p></div><div class="note" id="monitorEmpty"></div><div class="sec"><h2 data-h="pick">今日策略訊號（觀察用） <small id="pickNote"></small></h2>
-      <div class="toolbar" id="pickBar" style="padding:0 0 8px"></div><div class="card" id="pickList"></div></div><div class="sec" id="liveSec" hidden><h2 data-h="live">盤中監控</h2><div class="meta num" id="liveNote" style="margin:-4px 0 8px"></div>
-      <div class="card" id="liveList"></div>
-      <h2 style="margin-top:12px" data-h="alert">提醒 <small><span id="alertDate"></span> 最新在上</small></h2>
-      <div class="card" id="alertList"></div></div></section></main>
+</main>
 
 <nav class="tabs" id="tabs">
   <button class="on" data-view="v-home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>首頁</button>
   <button data-view="v-quotes"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>行情</button>
-  <button data-view="v-monitor"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>監控</button><button data-view="v-stock"><svg viewBox="0 0 24 24"><path d="M6 4v16M6 8h-2v6h2M12 6v14M12 9h-2v7h2M18 3v15M18 6h-2v6h2"/></svg>個股</button>
+  <button data-view="v-stock"><svg viewBox="0 0 24 24"><path d="M6 4v16M6 8h-2v6h2M12 6v14M12 9h-2v7h2M18 3v15M18 6h-2v6h2"/></svg>個股</button>
   <button data-view="v-acct"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>帳本</button>
   <button data-view="v-research"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 16l4-5 3 3 5-7"/></svg>研究</button>
 </nav>
@@ -341,12 +341,12 @@ nav.tabs{grid-template-columns:repeat(6,1fr)}
 <script src="live.js"></script>
 
 <script src="data.js"></script>
-<script src="point_in_time_audit.js?v=20261204171004"></script>
-<script src="forward_evaluation.js?v=20261204171004"></script>
-<script src="benchmark_0050.js?v=20261204171004"></script>
-<script src="contrarian_research.js?v=20261204171004"></script>
-<script src="system_health.js?v=20261204171004"></script>
-<script src="strategy_trials.js?v=20261204171004"></script>
+<script src="point_in_time_audit.js?v=20261204171431"></script>
+<script src="forward_evaluation.js?v=20261204171431"></script>
+<script src="benchmark_0050.js?v=20261204171431"></script>
+<script src="contrarian_research.js?v=20261204171431"></script>
+<script src="system_health.js?v=20261204171431"></script>
+<script src="strategy_trials.js?v=20261204171431"></script>
 <script>
 window.addEventListener("error",e=>document.documentElement.dataset.previewError=e.message);
 (function(){
@@ -529,6 +529,7 @@ pickAcct();
 let current = store.get("view","v-home");
 if(!document.getElementById(current)) current="v-home";
 function show(v){
+  if(v==="v-monitor")v="v-home";
   current=v; store.set("view",v);
   document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id===v));
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.view===v));
@@ -970,7 +971,7 @@ function homeActions(L,fresh,minute,weekend){
     return `<div class="action-row"><button data-home-stock="${esc(b.id)}">${esc(b.name||s?.name||b.id)} ${esc(b.id)}</button><br><span class="meta">${esc(b.w||b.strategy||'符合當時規則')}${price!=null?'｜參考價 '+fmt(price):''}</span></div>`;
   }).join('');
   const blocked=formal?(D.picks||[]).filter(b=>b.flag).length:0;
-  const buyText=(buys.length?rows:`<div class="meta">${formal?'本次收盤未列出符合條件的候選。':fresh?'目前未收到符合條件的盤中候選；不代表任何股票都觀察候選。':'今日盤中資料尚未確認。'}</div>`)+(blocked?`<div class="meta">另 ${blocked} 筆策略訊號因暫停或限制未列入；完整原因見監控頁。</div>`:'');
+  const buyText=(buys.length?rows:`<div class="meta">${formal?'本次收盤未列出符合條件的候選。':fresh?'目前未收到符合條件的盤中候選；不代表任何股票都觀察候選。':'今日盤中資料尚未確認。'}</div>`)+(blocked?`<div class="meta">另 ${blocked} 筆策略訊號因暫停或限制未列入；完整原因見下方提醒。</div>`:'');
   const health=fresh&&L.private?(L.health||[]):null;
   const red=health?health.filter(h=>String(h.light).startsWith('🔴')):[];
   const unknown=health?health.filter(h=>String(h.light).startsWith('⚪')):[];
@@ -978,7 +979,16 @@ function homeActions(L,fresh,minute,weekend){
   const sell=health==null?'<div class="meta">實際持股提醒屬私人資料。請在 Telegram 傳「持股」查詢；公開頁不顯示持股明細，也不能判定你是否需賣出。</div><a class="tg-entry" href="https://t.me/TaiwanStock888_BOT" target="_blank" rel="noopener noreferrer">開啟 Telegram 查持股 →</a>':
     red.length?red.map(h=>`<div class="action-row"><button data-home-stock="${esc(h.id)}">${esc(h.name||h.id)} ${esc(h.id)}</button><br>${esc(h.why)}<br><span class="meta">${esc(h.who||'實際持股')}｜來源 ${esc(L.date)} ${esc(L.updated)}</span></div>`).join(''):
     `<div class="meta">${unknown.length||unknownPre.length?'部分持股缺有效報價，不能判定是否需退出。':health.length?'目前已收到的持股健檢未列出退出條件；不代表保證安全。':'尚無可用的持股健檢，不能判定是否需退出。'}</div>`;
-  return `<div class="action-grid"><section class="action-box buy"><h3>${formal?'收盤確認候選':current?'🟢 可買進候選（規則）':'🟡 盤中候選紀錄'}｜${buys.length} 檔</h3><div class="meta">${formal?esc(D.dataDate)+' 收盤訊號｜下一交易日開盤再確認成交條件':(pre?'觀察 '+esc(pre.t||''):fresh?'開盤檢查':'等待監控')+'｜報價 '+(fresh?esc(L.quoteTime||'未確認'):'未確認')+(current?'':'｜目前不作即時買進提示')}</div>${buyText}<div class="meta">候選非下單指令；${formal?'不包含策略暫停的訊號。':'最後幾分鐘仍可能失效。'}</div></section><section class="action-box sell"><h3>🔴 持股需賣出／退出提醒</h3>${sell}${!current&&red.length?'<div class="meta">目前非即時交易時段或資料已舊，請核對時間。</div>':''}</section></div>`;
+  renderMultiOverview();
+  return `<section class="action-box sell" style="margin:12px 0"><h3>持股需賣出／退出提醒</h3>${sell}${!current&&red.length?'<div class="meta">目前非即時交易時段或資料已舊，請核對時間。</div>':''}</section>`;
+}
+
+function renderMultiOverview(){
+  const grouped=new Map();
+  for(const p of D.picks||[]){if(!grouped.has(p.id))grouped.set(p.id,[]);grouped.get(p.id).push(p);}
+  const multi=[...grouped.values()].filter(rows=>new Set(rows.map(p=>p.strategy)).size>=2);
+  $('#multiDate').textContent=(D.dataDate||'未確認')+' 收盤｜'+multi.length+' 檔';
+  $('#multiOverview').innerHTML=multi.length?multi.map(rows=>`<div class="pick" data-id="${esc(rows[0].id)}"><div><b>${esc(rows[0].name)} ${esc(rows[0].id)}</b></div><div class="num">${fmt(rows[0].close)}</div><div style="grid-column:1/-1;font-size:13px;line-height:1.8">${rows.map(p=>`${esc(p.strategy.replace('策略',''))}：${p.flag?'⛔ '+esc(p.flag):'✓ 符合規則'}`).join('　')}</div></div>`).join('')+'<p class="note">多訊號按同檔股票合併；已暫停的策略不算可用訊號。多訊號尚未證明勝率較高。</p>':'<div class="empty">本次收盤沒有同時出現兩個以上策略訊號的股票。</div>';
 }
 
 function renderUnifiedLedgers(){
@@ -1026,11 +1036,11 @@ function renderSummary(){
     +`<div class="home-time">${useLive?esc(L.date)+' 報價 '+esc(L.quoteTime||'時間未確認'):'收盤資料 '+esc(D.dataDate||'未確認')}｜日更／帳本 ${esc(D.dataDate||'未確認')}</div>`
     +`<div class="home-status">${rg?rg.bull?'大盤在季線上方':'大盤在季線下方；'+esc((rg.stop||[]).join('、')||'突破')+'策略暫停':'大盤趨勢資料未確認'}。${fresh?'':'今日盤中資料尚未確認；'}只供觀察與模擬，不下單。</div>`
     +homeActions(L,fresh,minute,weekend)
-    +(warningText?`<div class="home-status">今日需留意（${esc(warning.t)}）：${esc(warningText)}<br><span class="meta">完整內容及後續提醒見監控頁。</span></div>`:'')
-    +`<div class="home-facts"><div class="home-fact"><span class="meta">策略候選</span><strong>${preCount!=null&&!after&&!weekend&&minute>=540?'盤中觀察 '+preCount+' 檔':'收盤訊號 '+unique+' 檔'}</strong><span class="meta">${preCount!=null&&!after&&!weekend&&minute>=540?'當時條件可能變動':'訊號日期 '+esc(picks[0]?.date||D.dataDate||'未確認')}；明細見監控</span></div>`
+    +(warningText?`<div class="home-status">今日需留意（${esc(warning.t)}）：${esc(warningText)}<br><span class="meta">完整內容及後續提醒見下方提醒。</span></div>`:'')
+    +`<div class="home-facts"><div class="home-fact"><span class="meta">策略候選</span><strong>${preCount!=null&&!after&&!weekend&&minute>=540?'盤中觀察 '+preCount+' 檔':'收盤訊號 '+unique+' 檔'}</strong><span class="meta">${preCount!=null&&!after&&!weekend&&minute>=540?'當時條件可能變動':'訊號日期 '+esc(picks[0]?.date||D.dataDate||'未確認')}；候選清單見下方</span></div>`
     +`<div class="home-fact"><span class="meta">最新提醒</span><strong>${latest?esc(latest.t)+'｜'+esc(latest.msg.split('\n')[0].slice(0,22)):'今日尚無已收到的提醒'}</strong><span class="meta">${fresh?'今日已記錄 '+alerts.length+' 則':'無資料不代表沒有風險'}</span></div>`
     +`<div class="home-fact"><span class="meta">策略驗收</span><strong>${passed==null?'尚未確認':passed+'／'+(F.books||[]).length+' 本可待複核'}</strong><span class="meta">${P&&!P.historical_backtest_ready?'歷史資料待補；維持模擬':'條件與缺口見研究頁'}；不自動採用</span></div></div>`
-    +`<div class="home-links"><button data-go="v-monitor">候選與提醒 →</button><button data-go="v-quotes">行情與自選 →</button><button data-go="v-acct">帳本與0050 →</button><button data-go="v-research" data-pane="forward">驗收進度 →</button><button data-go="v-research" data-pane="data">資料狀態 →</button></div>`;
+    +`<div class="home-links"><button data-go="v-quotes">行情與自選 →</button><button data-go="v-acct">帳本與0050 →</button><button data-go="v-research" data-pane="forward">驗收進度 →</button><button data-go="v-research" data-pane="data">資料狀態 →</button></div>`;
 }
 
 function selectPanel(group,key){
@@ -1050,6 +1060,7 @@ function initLayout(){
     const stock=e.target.closest('[data-home-stock]');if(stock){openStock(stock.dataset.homeStock);return;}
     const pane=e.target.closest('[data-panel-group]');
     if(pane){if(pane.dataset.panelGroup==='acct'&&pane.dataset.panelKey==='original')chooseLedger(store.get('unifiedLedger',acctMode));else selectPanel(pane.dataset.panelGroup,pane.dataset.panelKey);return;}
+    const multi=e.target.closest('#multiOverview [data-id]');if(multi){openStock(multi.dataset.id);return;}
     const go=e.target.closest('[data-go]');
     if(go){show(go.dataset.go);if(go.dataset.pane)selectPanel('research',go.dataset.pane);window.scrollTo(0,0);}
   });
