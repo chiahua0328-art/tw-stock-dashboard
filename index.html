@@ -341,12 +341,12 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 <script src="live.js"></script>
 
 <script src="data.js"></script>
-<script src="point_in_time_audit.js?v=20261204173527"></script>
-<script src="forward_evaluation.js?v=20261204173527"></script>
-<script src="benchmark_0050.js?v=20261204173527"></script>
-<script src="contrarian_research.js?v=20261204173527"></script>
-<script src="system_health.js?v=20261204173527"></script>
-<script src="strategy_trials.js?v=20261204173527"></script>
+<script src="point_in_time_audit.js?v=20261204222313"></script>
+<script src="forward_evaluation.js?v=20261204222313"></script>
+<script src="benchmark_0050.js?v=20261204222313"></script>
+<script src="contrarian_research.js?v=20261204222313"></script>
+<script src="system_health.js?v=20261204222313"></script>
+<script src="strategy_trials.js?v=20261204222313"></script>
 <script>
 window.addEventListener("error",e=>document.documentElement.dataset.previewError=e.message);
 (function(){
@@ -565,14 +565,15 @@ function renderHome(){
   $("#pickNote").textContent = picks.length ? `${picks[0].date}${wk(picks[0].date)} 收盤訊號｜模擬規則：次交易日開盤` : "";
   const tiers=[["跳空策略","跳空"],["晨星策略","晨星"],["突破策略","突破"]];
   const short={"跳空策略":"跳空","晨星策略":"晨星","突破策略":"突破"};
-  const byId={}; picks.forEach(p=>{(byId[p.id]=byId[p.id]||{...p,sigs:[]}).sigs.push(short[p.strategy]||p.strategy);});
+  const byId={}; picks.forEach(p=>{const group=byId[p.id]=byId[p.id]||{...p,sigs:[],sigFlags:{}};const name=short[p.strategy]||p.strategy;if(!group.sigs.includes(name))group.sigs.push(name);group.sigFlags[name]=p.flag||"";});
+  const signalBadges=p=>p.sigs.map(name=>{const flag=p.sigFlags[name];return flag?`<span class="badge" style="background:#3a2512;color:#ffd185" title="${esc(flag)}">⛔ ${esc(name)}${flag.includes("暫停")?"暫停":"受限"}</span>`:`<span class="badge gap">${esc(name)}</span>`;}).join("")+(()=>{const active=p.sigs.filter(name=>!p.sigFlags[name]);return active.length?`<span class="badge" style="background:#14301f;color:#7ee2a8">${esc(active.join("＋"))}符合規則</span>`:'<span class="badge" style="background:#3a2512;color:#ffd185">⛔ 無可用訊號</span>';})();
   const multi=Object.values(byId).filter(x=>x.sigs.length>=2).sort((a,b)=>b.sigs.length-a.sigs.length||b.chgPct-a.chgPct);
   const LVp=window.LIVE, preNow = LVp && LVp.date===todayStr() && LVp.preclose && !(picks[0] && picks[0].date===todayStr()) ? LVp.preclose : null;
   const okKey = pickKey==="PRE" ? !!preNow : pickKey==="MULTI" ? multi.length>0 : tiers.some(([t])=>t===pickKey && picks.some(p=>p.strategy===t));
   if(!okKey) pickKey = preNow ? "PRE" : multi.length ? "MULTI" : (tiers.find(([t])=>picks.some(p=>p.strategy===t))||tiers[0])[0];
   $("#pickBar").innerHTML = (preNow?`<button class="chip sm ${pickKey==="PRE"?"on":""}" data-p="PRE">13:15觀察紀錄 ${(preNow.buys||[]).filter(b=>!b.flag).length}</button>`:"")
     + (multi.length?`<button class="chip sm ${pickKey==="MULTI"?"on":""}" data-p="MULTI">🎯 多訊號 ${multi.length}</button>`:"")
-    + tiers.map(([t,l])=>`<button class="chip sm ${t===pickKey?"on":""}" data-p="${t}">${l} ${picks.filter(p=>p.strategy===t).length}</button>`).join("");
+    + tiers.map(([t,l])=>`<button class="chip sm ${t===pickKey?"on":""}" data-p="${t}">${t==="突破策略"&&D.regime?.bull===false?"⛔ 突破暫停":l} ${picks.filter(p=>p.strategy===t).length}</button>`).join("");
   if(!picks.length){ $("#pickList").innerHTML='<div class="empty">今天沒有股票符合策略訊號。</div>'; }
   else if(pickKey==="PRE" && preNow){
     const bs=preNow.buys||[];
@@ -589,7 +590,7 @@ function renderHome(){
       + Object.entries(mh).map(([k,v])=>`${esc(k)} <b class="${cls(v.mean)}">${sign(v.mean)}${fmt(v.mean)}%</b>（${fmt0(v.n)} 筆${v.lo>0?"，扣運氣後仍贏":""}）`).join("；") + `</div>`
       : `<div class="meta" style="padding:8px 12px">同一天中 2 個以上訊號的股票；歷史上是否比只中 1 個好，穩健度檢驗跑完後會顯示在這裡。</div>`;
     $("#pickList").innerHTML = multi.map(p=>`<div class="pick" data-id="${esc(p.id)}">
-        <div><span class="n">${esc(p.name)}</span> <span class="meta">${esc(p.id)}</span> ${p.sigs.map(x=>`<span class="badge gap">${esc(x)}</span>`).join("")}${p.sigs.length===3?'<span class="badge" style="background:#f5c66b;color:#1a1200">全中</span>':""}${(p.flag||"").split("；").filter(Boolean).map(f=>`<span class="badge" style="background:#3a1a1a;color:#ff9a9a">${esc(f==="大盤空頭暫停"?"⛔ 不買（突破暫停）":f)}</span>`).join("")}${/大盤空頭暫停/.test(p.flag||"")?"":'<span class="badge" style="background:#14301f;color:#7ee2a8">🟢 觀察候選（開盤）</span>'}</div>
+        <div><span class="n">${esc(p.name)}</span> <span class="meta">${esc(p.id)}</span> ${signalBadges(p)}</div>
         <div class="num ${cls(p.chgPct)}" style="text-align:right;font-weight:600">${fmt(p.close)}<span style="font-size:12px"> ${sign(p.chgPct)}${fmt(p.chgPct)}%</span></div>
         <div class="s">${esc(p.industry)}｜量比 ${fmt(p.volRatio)}</div>
         <div class="s num" style="text-align:right">${liveOn&&stockById[p.id]?.live?`現在 <span class="${cls(stockById[p.id].chgPct)}">${sign(stockById[p.id].chgPct)}${fmt(stockById[p.id].chgPct)}%</span>`:`明日漲停 ${fmt(p.limitUp)}`}</div></div>`).join("") + hist;
