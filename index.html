@@ -144,6 +144,25 @@ html.big{font-size:17px}html.big body{font-size:17px}html.big .sec h2{font-size:
 .toggle{background:none;border:0;color:var(--blue);font-size:13px;padding:8px 12px;cursor:pointer}
 .offline{display:none;margin:10px 16px;padding:10px 12px;border-radius:8px;background:#2a1b1b;color:#ffb4b4;font-size:13px}
 @media (min-width:900px){main{max-width:1100px;margin:0 auto}.chartbox{height:500px}}
+
+[data-panel][hidden]{display:none!important}
+nav.tabs{grid-template-columns:repeat(6,1fr)}
+.subnav{padding-top:14px;padding-bottom:10px;gap:8px;flex-wrap:wrap;overflow:visible}
+.subnav .chip{min-height:38px}
+.pageintro{margin:16px 16px 0}.pageintro h2{margin:0;font-size:21px;color:var(--text)}
+.pageintro p{margin:6px 0;color:var(--muted);font-size:13px}
+#sumBox{padding:18px}.home-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.home-head b{font-size:28px}.home-time{font-size:12px;color:var(--muted);margin:8px 0 14px}
+.home-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.home-fact{padding:12px;border:1px solid var(--line);border-radius:10px}
+.home-fact strong{display:block;margin:5px 0;font-size:17px}.home-fact .meta{display:block;line-height:1.6}
+.home-status{border-left:3px solid var(--gold);background:#191a20;padding:11px 12px;margin:12px 0;border-radius:6px;font-size:13px;line-height:1.7}
+.home-links{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.home-links button{background:var(--panel);color:var(--blue);border:1px solid var(--line);border-radius:9px;padding:11px 8px;cursor:pointer;min-height:44px}
+.research-fold{margin:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.research-fold>summary{padding:14px;font-weight:600;cursor:pointer}.research-fold>.sec{margin:0;padding:0 12px 14px}.research-fold>.sec>h2{display:none}
+.benchmark-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.benchmark-card{border:1px solid var(--line);border-radius:9px;padding:12px;min-width:0}
+.benchmark-card h3{font-size:14px;margin:0 0 8px;line-height:1.6}.benchmark-values{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;font-size:12px}.benchmark-values b{display:block;font-size:17px;margin-top:4px}
+.sec h2{flex-wrap:wrap;gap:5px}.sec h2 small{overflow-wrap:anywhere}
+@media(max-width:600px){.home-facts{grid-template-columns:1fr}.home-fact{display:grid;grid-template-columns:82px 1fr;gap:0 8px}.home-fact strong{margin:0;font-size:16px}.home-fact .meta:last-child{grid-column:2}.home-links{grid-template-columns:repeat(2,1fr)}.benchmark-cards{grid-template-columns:1fr}#sumBox{padding:14px}.home-head b{font-size:25px}}
 </style>
 </head>
 <body>
@@ -206,23 +225,19 @@ html.big{font-size:17px}html.big body{font-size:17px}html.big .sec h2{font-size:
   <section class="view on" id="v-home">
     <div class="warn" id="staleWarn" hidden></div>
     <div class="sec"><h2 data-h="sum">今日總結 <small id="sumDate"></small></h2><div class="card sum" id="sumBox"></div></div>
-    <div class="sec" id="idxSec"><h2 data-h="idx">大盤</h2><div class="card">
+    
+    
+    
+    
+    
+  <p class="note">首頁只列重點；完整候選、提醒、帳本和研究請由上方捷徑或下方分頁查看。</p></section>
+
+  <section class="view" id="v-quotes"><div class="sec" id="idxSec"><h2 data-h="idx">大盤</h2><div class="card">
       <div class="idx"><div><div class="meta">加權指數</div><div class="v num" id="idxVal">—</div></div><div class="num" id="idxChg"></div></div>
       <div class="spark" id="idxSpark"></div>
       <div class="breadth num" id="breadth"></div>
       <div id="regime"></div>
     </div></div>
-    <div class="sec" id="liveSec" hidden><h2 data-h="live">盤中監控</h2><div class="meta num" id="liveNote" style="margin:-4px 0 8px"></div>
-      <div class="card" id="liveList"></div>
-      <h2 style="margin-top:12px" data-h="alert">提醒 <small><span id="alertDate"></span> 最新在上</small></h2>
-      <div class="card" id="alertList"></div></div>
-    <div class="sec"><h2 data-h="pick">今日策略訊號（觀察用） <small id="pickNote"></small></h2>
-      <div class="toolbar" id="pickBar" style="padding:0 0 8px"></div><div class="card" id="pickList"></div></div>
-    <div class="sec"><h2 data-h="ledger">模擬帳本 <small>點一下看明細</small></h2><div class="card" id="ledgerMini"></div></div>
-    <p class="note">訊號依「跳空上漲帶量」、「晨星止跌」與「突破 20 日高」三種策略產生，只在近 20 日平均成交金額 5,000 萬元以上的股票出訊號。跳空與晨星在全上市 3 年都小幅贏過「隨便買」，突破在大盤空頭時明顯虧損；<b>三者都還在前進測試</b>，清單只供觀察，不要直接實盤。</p>
-  </section>
-
-  <section class="view" id="v-quotes">
     <div class="sec"><h2 data-h="grp">類股表現 <small>點一下篩選該類股</small></h2><div class="grpgrid num" id="grpGrid"></div></div>
     <div class="sec"><h2 data-h="rank">排行榜 <small id="rankNote"></small></h2>
       <div class="toolbar" id="rankBar" style="padding:0 0 8px"></div>
@@ -259,7 +274,7 @@ html.big{font-size:17px}html.big body{font-size:17px}html.big .sec h2{font-size:
     <div class="sec"><h2 data-h="sacct">模擬帳本狀態</h2><div class="card verdict" id="sAcct"></div></div>
   </section>
 
-  <section class="view" id="v-acct">
+  <section class="view" id="v-acct"><div class="pageintro"><h2>模擬帳本</h2><p>原七本與新五本各自獨立；報酬、持倉及0050對照集中在這裡。</p></div><div class="toolbar subnav" aria-label="acct分區"><button class="chip" data-panel-group="acct" data-panel-key="original">原七本帳本</button><button class="chip" data-panel-group="acct" data-panel-key="trials">新五本試驗</button><button class="chip" data-panel-group="acct" data-panel-key="compare">0050對照</button></div><div data-panel="acct:original"><div class="sec"><h2 data-h="ledger">模擬帳本 <small>點一下看明細</small></h2><div class="card" id="ledgerMini"></div></div>
     <div class="toolbar" id="acctBar"></div>
     <div class="callout" id="acctHint" style="display:none;margin-top:0"></div>
     <div class="kpis num" id="kpis"></div>
@@ -269,40 +284,44 @@ html.big{font-size:17px}html.big body{font-size:17px}html.big .sec h2{font-size:
     <div class="sec"><h2 data-h="trd">已平倉 <small>最近 30 筆</small></h2><div class="card scroll" id="trdTbl"></div></div>
     <div class="sec"><h2 data-h="ev">事件紀錄</h2><div class="card" id="evList"></div></div>
     <p class="note" id="rulesNote"></p>
-  </section>
-
-  <section class="view" id="v-research">
-    <div class="callout" id="resCallout"></div>
-<div class="callout"><b>策略前進測試</b><br>新增帳本從建立日開始，尚未證明優於原策略；候選不代表下單建議。原七本研究帳本保留，收盤買仍有事後確認偏差。</div>
-<section class="sec"><h2>資料健康狀態 <small id="healthDate"></small></h2><div class="card" id="healthBox" style="padding:12px"></div></section>
-<section class="sec"><h2>同本金 0050 對照</h2><div class="card scroll" id="benchmarkBox" style="padding:12px"></div></section>
-<section class="sec"><h2>固定前瞻驗收門檻</h2><div class="card" id="forwardBox" style="padding:12px"></div></section>
-<section class="sec"><h2>歷史資料可用性</h2><div class="card" id="pitBox" style="padding:12px"></div></section>
-<section class="sec"><h2>反轉與事件策略研究 <small id="contrarianDate"></small></h2><div class="card" id="contrarianBox" style="padding:12px"></div></section>
-<section class="sec" id="trialSection"><h2>獨立前進測試 <small id="trialDate"></small></h2>
+  </div><div data-panel="acct:trials" hidden><section class="sec" id="trialSection"><h2>獨立前進測試 <small id="trialDate"></small></h2>
 <p class="note">手機表格可左右滑動。先看回撤與曝險，再看報酬；沒有平倉樣本時不顯示勝率。</p>
 <div class="card scroll" id="trialTable"></div>
 <div class="card" id="trialDetail" style="padding:12px;margin-top:10px"></div>
 <div class="card" style="margin-top:10px"><div class="smallchart" id="trialChart" style="height:240px"></div></div>
 <details class="card" style="margin-top:10px;padding:12px"><summary>規則、成本與驗證限制</summary><div id="trialRules"></div></details>
-</section>
+</section></div><div data-panel="acct:compare" hidden><section class="sec"><h2>同本金 0050 對照</h2><div class="card scroll" id="benchmarkBox" style="padding:12px"></div></section></div></section>
 
-    <div class="sec"><h2 data-h="lab">研究結論 <small id="labDate"></small></h2><div class="card" id="labBox"></div></div>
-    <div class="sec" id="robSec" hidden><h2 data-h="rob">穩健度檢驗 <small id="robDate"></small></h2><div class="card" id="robBox"></div></div>
-    <div class="sec"><h2 data-h="pat">K 線型態研究 <small>持有 20 日，比隨便買多賺</small></h2><div class="card scroll" id="patTbl"></div></div>
-    <div class="sec"><h2 data-h="filt">大盤濾網 <small>大盤在季線上／下時，持有 20 日平均報酬</small></h2><div class="card scroll" id="filtTbl"></div></div>
-    <div class="sec"><h2 data-h="replay">歷史回放（2023-10 起，各 1,000 萬）</h2><div class="card"><div class="smallchart" id="rpchart" style="height:240px"></div></div>
-      <div class="legend" id="rpLegend" style="padding:6px 0 0"></div></div>
-    <div class="sec" id="bestSec"><h2>早期研究：18 種進場 × 9 種出場 <small id="bestSrc"></small></h2><div class="card scroll" id="bestTbl"></div>
-      <p class="note" style="margin:8px 0 0">162 組（18 種進場 × 9 種出場）中，樣本外仍成立者；已扣滑價、手續費、證交稅。訓練期 2023-10～2025-12，測試期 2026。</p></div>
-    <div class="sec"><h2>大盤濾網研究原始報告 <small>點開</small></h2><details class="card"><summary class="meta" style="padding:10px 12px;cursor:pointer">展開</summary><pre id="vsum"></pre></details></div>
-  </section>
-</main>
+  <section class="view" id="v-research"><div class="pageintro"><h2>研究與驗證</h2><p>前瞻驗收、歷史研究及資料缺口分開查看；歷史表現不代表驗收通過。</p></div><div class="toolbar subnav" aria-label="research分區"><button class="chip" data-panel-group="research" data-panel-key="forward">驗收進度</button><button class="chip" data-panel-group="research" data-panel-key="history">歷史研究</button><button class="chip" data-panel-group="research" data-panel-key="data">資料狀態</button></div><div data-panel="research:forward"><section class="sec"><h2>固定前瞻驗收門檻</h2><div class="card" id="forwardBox" style="padding:12px"></div></section></div><div data-panel="research:history" hidden>
+    <div class="callout" id="resCallout"></div>
+<div class="callout"><b>策略前進測試</b><br>新增帳本從建立日開始，尚未證明優於原策略；候選不代表下單建議。原七本研究帳本保留，收盤買仍有事後確認偏差。</div>
+
+
+
+
+<details class="research-fold"><summary>反轉與事件策略研究</summary><section class="sec"><h2>反轉與事件策略研究 <small id="contrarianDate"></small></h2><div class="card" id="contrarianBox" style="padding:12px"></div></section></details>
+
+
+    <details class="research-fold"><summary>研究結論</summary><div class="sec"><h2 data-h="lab">研究結論 <small id="labDate"></small></h2><div class="card" id="labBox"></div></div></details>
+    <details class="research-fold"><summary>穩健度檢驗</summary><div class="sec" id="robSec" hidden><h2 data-h="rob">穩健度檢驗 <small id="robDate"></small></h2><div class="card" id="robBox"></div></div></details>
+    <details class="research-fold"><summary>K 線型態研究</summary><div class="sec"><h2 data-h="pat">K 線型態研究 <small>持有 20 日，比隨便買多賺</small></h2><div class="card scroll" id="patTbl"></div></div></details>
+    <details class="research-fold"><summary>大盤濾網</summary><div class="sec"><h2 data-h="filt">大盤濾網 <small>大盤在季線上／下時，持有 20 日平均報酬</small></h2><div class="card scroll" id="filtTbl"></div></div></details>
+    <details class="research-fold"><summary>歷史回放（2023-10 起，各 1,000 萬）</summary><div class="sec"><h2 data-h="replay">歷史回放（2023-10 起，各 1,000 萬）</h2><div class="card"><div class="smallchart" id="rpchart" style="height:240px"></div></div>
+      <div class="legend" id="rpLegend" style="padding:6px 0 0"></div></div></details>
+    <details class="research-fold"><summary>早期研究：18 種進場 × 9 種出場</summary><div class="sec" id="bestSec"><h2>早期研究：18 種進場 × 9 種出場 <small id="bestSrc"></small></h2><div class="card scroll" id="bestTbl"></div>
+      <p class="note" style="margin:8px 0 0">162 組（18 種進場 × 9 種出場）中，樣本外仍成立者；已扣滑價、手續費、證交稅。訓練期 2023-10～2025-12，測試期 2026。</p></div></details>
+    <details class="research-fold"><summary>大盤濾網研究原始報告</summary><div class="sec"><h2>大盤濾網研究原始報告 <small>點開</small></h2><details class="card"><summary class="meta" style="padding:10px 12px;cursor:pointer">展開</summary><pre id="vsum"></pre></details></div></details>
+  </div><div data-panel="research:data" hidden><section class="sec"><h2>資料健康狀態 <small id="healthDate"></small></h2><div class="card" id="healthBox" style="padding:12px"></div></section><section class="sec"><h2>歷史資料可用性</h2><div class="card" id="pitBox" style="padding:12px"></div></section></div></section>
+<section class="view" id="v-monitor"><div class="pageintro"><h2>候選與監控</h2><p>盤中觀察、正式收盤訊號與提醒分開標示；清單不代表下單指令。</p></div><div class="note" id="monitorEmpty"></div><div class="sec"><h2 data-h="pick">今日策略訊號（觀察用） <small id="pickNote"></small></h2>
+      <div class="toolbar" id="pickBar" style="padding:0 0 8px"></div><div class="card" id="pickList"></div></div><div class="sec" id="liveSec" hidden><h2 data-h="live">盤中監控</h2><div class="meta num" id="liveNote" style="margin:-4px 0 8px"></div>
+      <div class="card" id="liveList"></div>
+      <h2 style="margin-top:12px" data-h="alert">提醒 <small><span id="alertDate"></span> 最新在上</small></h2>
+      <div class="card" id="alertList"></div></div></section></main>
 
 <nav class="tabs" id="tabs">
   <button class="on" data-view="v-home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>首頁</button>
   <button data-view="v-quotes"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>行情</button>
-  <button data-view="v-stock"><svg viewBox="0 0 24 24"><path d="M6 4v16M6 8h-2v6h2M12 6v14M12 9h-2v7h2M18 3v15M18 6h-2v6h2"/></svg>個股</button>
+  <button data-view="v-monitor"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>監控</button><button data-view="v-stock"><svg viewBox="0 0 24 24"><path d="M6 4v16M6 8h-2v6h2M12 6v14M12 9h-2v7h2M18 3v15M18 6h-2v6h2"/></svg>個股</button>
   <button data-view="v-acct"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>帳本</button>
   <button data-view="v-research"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 16l4-5 3 3 5-7"/></svg>研究</button>
 </nav>
@@ -310,12 +329,12 @@ html.big{font-size:17px}html.big body{font-size:17px}html.big .sec h2{font-size:
 <script src="live.js"></script>
 
 <script src="data.js"></script>
-<script src="point_in_time_audit.js?v=20261204074821"></script>
-<script src="forward_evaluation.js?v=20261204074821"></script>
-<script src="benchmark_0050.js?v=20261204074821"></script>
-<script src="contrarian_research.js?v=20261204074821"></script>
-<script src="system_health.js?v=20261204074821"></script>
-<script src="strategy_trials.js?v=20261204074821"></script>
+<script src="point_in_time_audit.js?v=20261204155606"></script>
+<script src="forward_evaluation.js?v=20261204155606"></script>
+<script src="benchmark_0050.js?v=20261204155606"></script>
+<script src="contrarian_research.js?v=20261204155606"></script>
+<script src="system_health.js?v=20261204155606"></script>
+<script src="strategy_trials.js?v=20261204155606"></script>
 <script>
 window.addEventListener("error",e=>document.documentElement.dataset.previewError=e.message);
 (function(){
@@ -369,10 +388,10 @@ function liveMarket(){
   return {...(D.market||{}), up:st.filter(s=>s.chgPct>0).length, down:st.filter(s=>s.chgPct<0).length, flat:st.filter(s=>s.chgPct===0).length,
     groups:GROUPS.filter(g=>G[g]).map(g=>({...G[g],avg:+(G[g].sum/G[g].n).toFixed(2)}))};
 }
-const liveLbl=()=>liveT>="13:30"?"今日收盤(暫定)":"盤中 "+liveT;   // 13:30 收盤後到 16:30 正式資料出來前
+const liveLbl=()=>liveT>="13:30"?"今日報價（收盤待核）":"盤中 "+liveT;   // 13:30 收盤後到 16:30 正式資料出來前
 function setHdr(){ $("#hdrDate").textContent = liveOn ? liveLbl() : "行情 " + (D.dataDate||"").slice(5).replace("-","/") + wk(D.dataDate); }
 applyLiveSnap(); setHdr();
-$("#hdrSub").textContent = (D.scope==="all"?"全上市 "+D.stocks.length+" 檔":"原 10 檔")+"｜只模擬，不下單｜更新於 " + D.generatedAt;
+$("#hdrSub").textContent = (D.scope==="all"?"全上市 "+D.stocks.length+" 檔":"原 10 檔")+"｜只模擬，不下單｜日更資料 " + D.dataDate;
 
 /* ========== 指標 ========== */
 function sma(a,n){ const o=[]; let s=0; for(let i=0;i<a.length;i++){ s+=a[i]; if(i>=n) s-=a[i-n]; o.push(i>=n-1?s/n:null);} return o; }
@@ -501,10 +520,10 @@ function show(v){
   current=v; store.set("view",v);
   document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id===v));
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.view===v));
-  if(v==="v-home") { renderHome(); renderLive(); }
+  if(v==="v-home"||v==="v-monitor") { renderHome(); renderLive(); }
   if(v==="v-quotes") { renderHome(); renderEtf(); renderQuotes(); }
   if(v==="v-stock") renderStock();
-  if(v==="v-acct") { renderAcct(); renderAcctChart(); }
+  if(v==="v-acct") { selectPanel("acct",store.get("panel:acct","original")); }
   if(v==="v-research") renderReplay();
 }
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("button"); if(b){ show(b.dataset.view); window.scrollTo(0,0);} });
@@ -530,7 +549,7 @@ function renderHome(){
   $("#regime").innerHTML = rg ? `<div class="regime ${rg.bull?"bull":"bear"}">${rg.bull?"大盤在季線之上（多頭）":"⛔ 大盤在季線 "+fmt0(rg.ma60)+" 之下（空頭）"+(rg.stop.length?"："+rg.stop.join("、")+"策略暫停":"，請保守")}</div>` : "";
   renderLedgerMini();
   const picks=D.picks||[];
-  $("#pickNote").textContent = picks.length ? `${picks[0].date}${wk(picks[0].date)} 收盤訊號，下一交易日開盤買` : "";
+  $("#pickNote").textContent = picks.length ? `${picks[0].date}${wk(picks[0].date)} 收盤訊號｜模擬規則：次交易日開盤` : "";
   const tiers=[["跳空策略","跳空"],["晨星策略","晨星"],["突破策略","突破"]];
   const short={"跳空策略":"跳空","晨星策略":"晨星","突破策略":"突破"};
   const byId={}; picks.forEach(p=>{(byId[p.id]=byId[p.id]||{...p,sigs:[]}).sigs.push(short[p.strategy]||p.strategy);});
@@ -538,13 +557,13 @@ function renderHome(){
   const LVp=window.LIVE, preNow = LVp && LVp.date===todayStr() && LVp.preclose && !(picks[0] && picks[0].date===todayStr()) ? LVp.preclose : null;
   const okKey = pickKey==="PRE" ? !!preNow : pickKey==="MULTI" ? multi.length>0 : tiers.some(([t])=>t===pickKey && picks.some(p=>p.strategy===t));
   if(!okKey) pickKey = preNow ? "PRE" : multi.length ? "MULTI" : (tiers.find(([t])=>picks.some(p=>p.strategy===t))||tiers[0])[0];
-  $("#pickBar").innerHTML = (preNow?`<button class="chip sm ${pickKey==="PRE"?"on":""}" data-p="PRE">⏰ 今天收盤前 ${(preNow.buys||[]).filter(b=>!b.flag).length}</button>`:"")
+  $("#pickBar").innerHTML = (preNow?`<button class="chip sm ${pickKey==="PRE"?"on":""}" data-p="PRE">13:15觀察紀錄 ${(preNow.buys||[]).filter(b=>!b.flag).length}</button>`:"")
     + (multi.length?`<button class="chip sm ${pickKey==="MULTI"?"on":""}" data-p="MULTI">🎯 多訊號 ${multi.length}</button>`:"")
     + tiers.map(([t,l])=>`<button class="chip sm ${t===pickKey?"on":""}" data-p="${t}">${l} ${picks.filter(p=>p.strategy===t).length}</button>`).join("");
   if(!picks.length){ $("#pickList").innerHTML='<div class="empty">今天沒有股票符合策略訊號。</div>'; }
   else if(pickKey==="PRE" && preNow){
     const bs=preNow.buys||[];
-    $("#pickList").innerHTML = `<div class="meta" style="padding:8px 12px">${esc(preNow.t)} 照當下價量「快要符合」規則的股票。想收盤前買，要在 13:30 前下單；最後幾分鐘價格會變，正式訊號以 16:30 為準。</div>`
+    $("#pickList").innerHTML = `<div class="meta" style="padding:8px 12px">${esc(preNow.t)} 照當下價量「快要符合」規則的股票。此為當時的觀察紀錄，最後幾分鐘條件可能失效；正式訊號待每日更新確認。</div>`
       + (bs.length? bs.map(b=>`<div class="pick" data-id="${esc(b.id)}">
         <div><span class="n">${esc(b.name)}</span> <span class="meta">${esc(b.id)}</span> <span class="badge gap">${esc(b.w)}</span>${b.notice?'<span class="badge" style="background:#3a1a1a;color:#ff9a9a">注意股</span>':""}</div>
         <div class="num ${cls(b.pct)}" style="text-align:right;font-weight:600">${fmt(b.px)}<span style="font-size:12px"> ${sign(b.pct)}${fmt(b.pct)}%</span></div>
@@ -601,6 +620,7 @@ function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.get
 function renderLive(){
   if(typeof renderSummary==="function" && current==="v-home") renderSummary();
   const L=window.LIVE;
+  $("#monitorEmpty").textContent=(!L||L.date!==todayStr())?"今日盤中資料尚未確認；下方收盤訊號請留意日期。":"";
   if(!L || L.date!==todayStr()){ $("#liveSec").hidden=true; return; }
   $("#liveSec").hidden=false;
   const ix=L.index;
@@ -631,7 +651,7 @@ let liveSrc="";
 // 新的即時資料進來：重算即時行情，重畫現在這一頁（首頁、行情、個股都會跟著更新）
 function onLive(){
   const changed=applyLiveSnap(); setHdr();
-  if(current==="v-home"){ renderHome(); renderLive(); }
+  if(current==="v-home"||current==="v-monitor"){ renderHome(); renderLive(); }
   else if(changed && current==="v-quotes"){ renderHome(); renderQuotes(); }
   else if(changed && current==="v-stock") renderStock();
 }
@@ -921,90 +941,64 @@ function expectedDataDate(){
   return d.toISOString().slice(0,10);
 }
 function renderSummary(){
-  const exp=expectedDataDate();
-  const stale = D.dataDate && D.dataDate<exp;
-  $("#staleWarn").hidden=!stale;
-  if(stale) $("#staleWarn").innerHTML=`⚠️ 網頁資料停在 ${esc(D.dataDate)}${wk(D.dataDate)}，應該要有 ${esc(exp)}${wk(exp)} 的資料。若那天是休市日可忽略；否則可能每日更新沒有跑，請看 Telegram 是否有失敗通知。`;
-  $("#sumDate").textContent = `資料 ${D.dataDate||""}${wk(D.dataDate)}`;
-  const L=[]; const row=(k,v)=>L.push(`<div class="row2"><span class="k">${k}</span><span>${v}</span></div>`);
-  const LV=window.LIVE, today=todayStr(), liveToday=!!(LV && LV.date===today && LV.trading!==false);
-  const rg=D.regime, nm2=x=>esc((x.name||x.id||"").replace("主動",""));
-  if(liveToday) $("#sumDate").textContent = `盤中即時 ${LV.updated||""}${liveSrc?"（即時同步）":""}`;
-  // 盤中監控沒在跑（電腦睡著／沒開）：先講清楚，免得以為「收盤前清單」不見了
-  { const n0=new Date(Date.now()+8*3600e3), m0=n0.getUTCHours()*60+n0.getUTCMinutes(), wd0=n0.getUTCDay();
-    if(wd0>=1 && wd0<=5 && m0>=9*60+5 && m0<16*60+40 && !(LV && LV.date===today))
-      L.push(`<div class="act" style="border-left-color:#f5c66b">⚠️ <b>今天還沒收到盤中資料</b>：家裡電腦可能睡著了，或「盤中監控」沒開，所以即時行情和 13:15「🟢 觀察候選／🔴 賣」都不會出現。<br><span class="meta">請到電腦按一下鍵盤叫醒它，雙擊「盤中監控.bat」（13:35 前才有用）。今天休市就不用理會。</span></div>`); }
-  // ⏰ 13:15 收盤前：今天要買／要賣（最重要，放最上面）
-  const pre = liveToday ? LV.preclose : null;
-  if(pre){
-    const buys=(pre.buys||[]).filter(b=>!b.flag), skip=(pre.buys||[]).filter(b=>b.flag);
-    let h=`<b>⏰ ${esc(pre.t)} 收盤前整理</b>（台股 13:30 收盤，要買要賣在這之前下單）<br>`;
-    h+=`🟢 <b>觀察候選（13:30 前）</b>：`+(buys.length? buys.map(b=>`${nm2(b)} ${esc(b.id)}（${esc(b.w)}，<span class="${cls(b.pct)}">${sign(b.pct)}${fmt(b.pct)}%</span>${b.notice?"，注意股":""}）`).join("、") : "今天沒有觀察候選的");
-    if(skip.length) h+=`<br>⛔ <b>不買</b>：${skip.map(b=>`${nm2(b)}（${esc(b.flag)}）`).join("、")}`;
-    if(LV.private && (pre.unknown||[]).length) h+=`<br>⚪ 無法判斷：${pre.unknown.map(x=>esc(x.name||x.id)).join("、")}（缺有效報價）`;
-    if(LV.private) h+=`<br>`+((pre.sells||[]).length? `🔴 <b>賣（13:30 前）</b>：`+pre.sells.map(x=>`<b class="down">${nm2(x)}</b>（${esc(x.why)}）`).join("、") : "🟢 你的持股目前未列出退出訊號；缺報價時不能判斷");
-    h+=`<br><span class="meta">規則還在試用，真錢請小量；系統不會幫你下單。收盤後 16:30 才是正式訊號。</span>`;
-    L.push(`<div class="act">${h}</div>`);
-  }
-  // 大盤：盤中用即時報價，收盤後用正式資料
-  const tx=(D.market||{}).taiex||[];
-  if(liveToday && LV.index && LV.index.price){
-    const mk=liveOn?liveMarket():null;
-    row("大盤",`加權 ${fmt(LV.index.price)}（<span class="${cls(LV.index.pct)}">${sign(LV.index.pct)}${fmt(LV.index.pct)}%</span>）<span class="meta">盤中 ${esc(LV.quoteTime||"")}</span>`
-      +(mk&&mk.up+mk.down>0?`<br>上漲 <span class="up">${mk.up}</span> 檔、下跌 <span class="down">${mk.down}</span> 檔`+(mk.groups.length?`；最強 ${esc([...mk.groups].sort((a,b)=>b.avg-a.avg)[0].group)}、最弱 ${esc([...mk.groups].sort((a,b)=>a.avg-b.avg)[0].group)}`:""):"")+(rg&&!rg.bull?`，<b class='down'>整體偏弱（季線之下）</b>，突破暫停`:""));
-  } else if(tx.length>1){ const a=tx[tx.length-1][1], b=tx[tx.length-2][1];
-    row("大盤",`加權 ${fmt(a)}（<span class="${cls(a-b)}">${sign(a-b)}${fmt((a/b-1)*100)}%</span>）`+(rg?`，${rg.bull?"整體偏強（在季線之上）":"<b class='down'>整體偏弱（跌破季線）</b>"}${!rg.bull&&rg.stop&&rg.stop.length?"，"+rg.stop.join("、")+"暫停":""}`:"")); }
-  // 今天開盤觀察候選（昨天收盤的訊號，09:01 開盤檢查）＋現在漲跌
-  if(liveToday && (LV.open||[]).length){
-    const nowPct={}; (LV.rows||[]).forEach(r=>nowPct[r.id]=r.pct);
-    const okL=LV.open.filter(o=>o.ok && !o.stop), uniq=[...new Map(okL.map(o=>[o.id,o])).values()];
-    const up=uniq.filter(o=>(nowPct[o.id]??0)>0).length;
-    row("今天候選",`🟢 觀察候選（昨天收盤的訊號，規則是開盤買）${uniq.length} 檔（現在 ${up} 檔上漲）：`+uniq.slice(0,8).map(o=>`${nm2(o)} <span class="${cls(nowPct[o.id])}">${nowPct[o.id]==null?"":sign(nowPct[o.id])+fmt(nowPct[o.id])+"%"}</span>`).join("、")+(uniq.length>8?"…":"")
-      +(LV.open.some(o=>o.stop)?`<br>⛔ 不買：${[...new Map(LV.open.filter(o=>o.stop).map(o=>[o.id,o])).values()].map(o=>nm2(o)).join("、")}（突破暫停：大盤在季線下）`:""));
-  }
-  // 訊號（收盤後的正式訊號）
-  const picks=D.picks||[]; const cnt=t=>picks.filter(p=>p.strategy===t).length;
-  const sigToday = picks.length && picks[0].date===today;
-  if(picks.length && (sigToday || !liveToday)){
-    const by={}; picks.forEach(p=>{(by[p.id]=by[p.id]||{n:p.name,s:[]}).s.push(p.strategy.slice(0,2));});
-    const multi=Object.entries(by).filter(([,v])=>v.s.length>=2);
-    row("訊號",`${picks[0].date.slice(5).replace("-","/")} 收盤：跳空 ${cnt("跳空策略")}、晨星 ${cnt("晨星策略")}、突破 ${cnt("突破策略")}${rg&&!rg.bull?"（暫停）":""} 檔`
-      +(multi.length?`；🎯 多訊號 ${multi.map(([id,v])=>esc(v.n)+"（"+v.s.join("＋")+"）").join("、")}`:"")+`<br><span class="meta">規則：下一個交易日開盤買、抱約一個月；還在試用，不是叫你買</span>`);
-  } else if(!picks.length) row("訊號","最近一次收盤沒有股票符合策略");
-  // 你的持股（只有電腦本機看得到）
-  if(liveToday && LV.private && (LV.health||[]).length){
-    const H=LV.health, red=H.filter(x=>x.light.startsWith("🔴")), yel=H.filter(x=>x.light.startsWith("🟡")), grn=H.filter(x=>x.light.startsWith("🟢"));
-    row("我的持股",(red.length?`🔴 <b class="down">賣：${red.map(x=>nm2(x)+"（"+esc(x.why.split("；")[0])+"）").join("、")}</b><br>`:"")
-      +(yel.length?`🟡 注意（不用賣）：${yel.map(x=>nm2(x)+"（"+esc(x.why.split("；")[0])+"）").join("、")}<br>`:"")
-      +(grn.length?`🟢 ${grn.map(x=>nm2(x)).join("、")} 續抱`:""));
-  }
-  if(liveToday){ const al=LV.alerts||[]; if(al.length) row("提醒",`今天 ${al.length} 則，最新 ${esc(al[0].t)}：${esc(al[0].msg.split("\n")[0].slice(0,40))}`); }
-  // 帳本
-  const live=ACCTS.filter(a=>!a.replay);
-  if(live.length){ const r=live.map(a=>[a,(a.daily[a.daily.length-1]||{}).Return_Pct]).filter(x=>x[1]!=null).sort((x,y)=>y[1]-x[1]);
-    if(r.length) row("假錢帳本",`最好 ${esc(r[0][0].title.replace("全上市｜","").replace("｜正式",""))} <span class="${cls(r[0][1])}">${sign(r[0][1])}${fmt(r[0][1])}%</span>、最差 ${esc(r[r.length-1][0].title.replace("全上市｜","").replace("｜正式",""))} <span class="${cls(r[r.length-1][1])}">${sign(r[r.length-1][1])}${fmt(r[r.length-1][1])}%</span>（從 ${esc(live[0].start||"")} 起）`); }
-  // 研究
-  const vd=D.research?.robust?.verdict;
-  if(vd){ row("研究",Object.entries(vd).map(([k,v])=>`${esc(k)} ${v.tag==="穩健"?"✅":v.tag==="部分通過"?"🟡":"✗"}${esc(v.tag||"")}`).join("、")+`<br><span class="meta">目前結論：新手以 0050（買整個大盤）為主比較穩，挑股規則還在試用</span>`); }
-  // 現在該做什麼
-  const n=new Date(Date.now()+8*3600e3), m=n.getUTCHours()*60+n.getUTCMinutes(), wd=n.getUTCDay();
-  let todo;
-  if(wd===0||wd===6) todo="週末休市：可以看「研究」頁的每週結論，或複習名詞說明。";
-  else if(m<9*60) todo="開盤前：看上方「今日策略訊號」，09:01 會推播開盤檢查（開盤就漲停的會放棄）。";
-  else if(m<13*60+15) todo="盤中：不用一直盯，電腦每分鐘監控，有異常會推 Telegram。13:15 會在這裡最上面列出「🟢 觀察候選／🔴 賣」，Telegram 也會通知。";
-  else if(m<13*60+30) todo="收盤前：13:15 已推播「🟢 觀察候選／🔴 賣」，請先確認報價、資金與風險，候選不等於下單建議。";
-  else if(m<16*60+40) todo="收盤後：16:30 會自動更新今天的訊號與帳本，約 16:35 起重新整理就看得到。";
-  else todo="盤後：今天的訊號已更新，明天開盤前決定要不要照「今日策略訊號」買；賣出以持有 20 個交易日為準。";
-  L.push(`<div class="todo">👉 ${todo}</div>`);
-  $("#sumBox").innerHTML=L.join("");
+  const exp=expectedDataDate(),stale=!!(D.dataDate&&D.dataDate<exp);
+  $('#staleWarn').hidden=!stale;
+  $('#staleWarn').textContent=stale?`⚠️ 日更資料 ${D.dataDate}，預期 ${exp}；若非休市，請查每日更新日誌。`:'';
+  const now=new Date(Date.now()+8*3600e3),minute=now.getUTCHours()*60+now.getUTCMinutes(),weekend=[0,6].includes(now.getUTCDay());
+  const L=window.LIVE,td=todayStr(),fresh=!!(L&&L.date===td&&L.trading!==false),rg=D.regime;
+  const tx=(D.market?.taiex||[]).filter(x=>x[1]!=null),last=tx.at(-1),prev=tx.at(-2);
+  const useLive=fresh&&L.date>(D.dataDate||'');
+  const price=useLive?L.index?.price:last?.[1],pct=useLive?L.index?.pct:(prev&&last?(last[1]/prev[1]-1)*100:null);
+  const alerts=fresh?(L.alerts||[]):[],pre=fresh?L.preclose:null;
+  const picks=D.picks||[],unique=new Set(picks.map(p=>p.id)).size;
+  const preCount=pre?(pre.buys||[]).filter(b=>!b.flag).length:null;
+  const after=minute>=810;
+  const phase=weekend?'週末資料檢視':minute<540?'開盤前':!after?'交易時段':D.dataDate===td?'盤後資料已更新':'收盤後，等待日更資料';
+  const F=window.FORWARD_EVALUATION,P=window.PIT_AUDIT;
+  const passed=F?(F.books||[]).filter(b=>b.eligible).length:null;
+  const latest=alerts[0];
+  const warning=alerts.find(a=>a.level==='sell'||a.level==='error'||(/收盤摘要/.test(a.msg)&&/⚠️/.test(a.msg)));
+  const warningText=warning?(warning.msg.split('\n').find(x=>x.includes('⚠️'))||warning.msg.split('\n')[0]).slice(0,140):'';
+  $('#sumDate').textContent=td+'｜'+phase;
+  $('#sumBox').innerHTML=`<div class="home-head"><div><span class="meta">加權指數</span><br><b>${fmt(price)}</b></div><strong class="${cls(pct)}">${pct==null?'未確認':sign(pct)+fmt(pct)+'%'}</strong></div>`
+    +`<div class="home-time">${useLive?esc(L.date)+' 報價 '+esc(L.quoteTime||'時間未確認'):'收盤資料 '+esc(D.dataDate||'未確認')}｜日更／帳本 ${esc(D.dataDate||'未確認')}</div>`
+    +`<div class="home-status">${rg?rg.bull?'大盤在季線上方':'大盤在季線下方；'+esc((rg.stop||[]).join('、')||'突破')+'策略暫停':'大盤趨勢資料未確認'}。${fresh?'':'今日盤中資料尚未確認；'}只供觀察與模擬，不下單。</div>`
+    +(warningText?`<div class="home-status">今日需留意（${esc(warning.t)}）：${esc(warningText)}<br><span class="meta">完整內容及後續提醒見監控頁。</span></div>`:'')
+    +`<div class="home-facts"><div class="home-fact"><span class="meta">策略候選</span><strong>${preCount!=null&&!after&&!weekend&&minute>=540?'盤中觀察 '+preCount+' 檔':'收盤訊號 '+unique+' 檔'}</strong><span class="meta">${preCount!=null&&!after&&!weekend&&minute>=540?'當時條件可能變動':'訊號日期 '+esc(picks[0]?.date||D.dataDate||'未確認')}；明細見監控</span></div>`
+    +`<div class="home-fact"><span class="meta">最新提醒</span><strong>${latest?esc(latest.t)+'｜'+esc(latest.msg.split('\n')[0].slice(0,22)):'今日尚無已收到的提醒'}</strong><span class="meta">${fresh?'今日已記錄 '+alerts.length+' 則':'無資料不代表沒有風險'}</span></div>`
+    +`<div class="home-fact"><span class="meta">策略驗收</span><strong>${passed==null?'尚未確認':passed+'／'+(F.books||[]).length+' 本可待複核'}</strong><span class="meta">${P&&!P.historical_backtest_ready?'歷史資料待補；維持模擬':'條件與缺口見研究頁'}；不自動採用</span></div></div>`
+    +`<div class="home-links"><button data-go="v-monitor">候選與提醒 →</button><button data-go="v-quotes">行情與自選 →</button><button data-go="v-acct">帳本與0050 →</button><button data-go="v-research" data-pane="forward">驗收進度 →</button><button data-go="v-research" data-pane="data">資料狀態 →</button></div>`;
 }
 
+function selectPanel(group,key){
+  const target=document.querySelector(`[data-panel="${group}:${key}"]`);
+  if(!target)return;
+  document.querySelectorAll(`[data-panel^="${group}:"]`).forEach(x=>x.hidden=x!==target);
+  document.querySelectorAll(`[data-panel-group="${group}"]`).forEach(x=>{const on=x.dataset.panelKey===key;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on));});
+  store.set('panel:'+group,key);
+  if(group==='acct'&&key==='trials'&&typeof renderTrials==='function')renderTrials();
+  if(group==='acct'&&key==='original'){renderAcct();renderAcctChart();}
+}
+function initLayout(){
+  document.addEventListener('change',e=>{if(e.target.id==='benchmarkFilter')document.querySelectorAll('.benchmark-card').forEach(x=>x.hidden=x.dataset.kind!==e.target.value);});
+  document.addEventListener('click',e=>{
+    const pane=e.target.closest('[data-panel-group]');
+    if(pane){selectPanel(pane.dataset.panelGroup,pane.dataset.panelKey);return;}
+    const go=e.target.closest('[data-go]');
+    if(go){show(go.dataset.go);if(go.dataset.pane)selectPanel('research',go.dataset.pane);window.scrollTo(0,0);}
+  });
+  document.querySelectorAll('.research-fold').forEach(d=>d.addEventListener('toggle',()=>{if(d.open&&d.querySelector('#rpchart'))renderReplay();}));
+  selectPanel('acct',store.get('panel:acct','original'));
+  selectPanel('research',store.get('panel:research','forward'));
+}
+
+initLayout();
 renderResearch(); show(current);
 
 function renderValidation(){
   const B=window.BENCHMARK_0050,F=window.FORWARD_EVALUATION,P=window.PIT_AUDIT;
   const pct=v=>v==null?'未確認':fmt(v,2)+'%';
-  $('#benchmarkBox').innerHTML=B?`<p>各帳本相同起訖日、起始本金；0050初始投入50%／100%，其餘留現金，含近似成本與配息應收。曝險不同，不能視為同風險。</p><table class="mini num"><tr><th>帳本</th><th>起訖日</th><th>帳本報酬</th><th>0050半倉</th><th>0050全倉</th></tr>${B.comparisons.map(b=>`<tr><td>${esc(b.label)}</td><td>${esc(b.start)}～${esc(b.last)}</td><td>${pct(b.return_pct)}</td><td>${pct(B.series[b.benchmark50]?.return_pct)}</td><td>${pct(B.series[b.benchmark100]?.return_pct)}</td></tr>`).join('')}</table>`:'尚無基準資料，不能判定策略優於0050。';
+  $('#benchmarkBox').innerHTML=B?`<p>相同起訖日與起始本金；0050初始投入50%或100%，其餘現金。含近似成本及股利應收；曝險不同，不是同風險。</p><label class="meta" for="benchmarkFilter">選擇帳本組別 </label><select id="benchmarkFilter" class="chip"><option value="trial">新五本試驗</option><option value="legacy">原七本帳本</option></select><div class="benchmark-cards" style="margin-top:12px">${B.comparisons.map(b=>`<article class="benchmark-card" data-kind="${b.key.startsWith('trial_')?'trial':'legacy'}" ${b.key.startsWith('trial_')?'':'hidden'}><h3>${esc(b.label)}</h3><div class="meta">${esc(b.start)}～${esc(b.last)}<br>起始本金 ${fmt0(b.capital)} 元</div><div class="benchmark-values"><span>帳本報酬<b class="${cls(b.return_pct)}">${pct(b.return_pct)}</b></span><span>0050半倉<b>${pct(B.series[b.benchmark50]?.return_pct)}</b></span><span>0050全倉<b>${pct(B.series[b.benchmark100]?.return_pct)}</b></span></div></article>`).join('')}</div>`:'基準資料不足，不能判定優於0050。';
   $('#forwardBox').innerHTML=F?`<b>自 ${esc(F.policy.active_from)} 起凍結，禁止事後調低門檻。</b><p>至少 ${fmt0(F.policy.min_calendar_days)}天、${fmt0(F.policy.min_trading_days)}個交易日、${fmt0(F.policy.min_closed_new_entries)}筆新進場平倉、跨${fmt0(F.policy.min_entry_quarters)}季；淨期望值為正、回撤不超過${Math.abs(F.policy.max_drawdown_pct)}%、優於同期0050半倉，且無資料缺漏。通過也只待人工複核，不自動採用。</p>`+F.books.map(b=>`<p>${esc(b.label)}：${esc(b.status)}（已平倉${fmt0(b.closed_samples||0)}筆）</p>`).join(''):'缺少凍結政策，不能宣稱已通過驗收。';
   $('#pitBox').innerHTML=P?`<b>⚠️ ${esc(P.status)}</b><p>目前 ${fmt0(P.companies)}家公司、${fmt0(P.financial_versions)}份財報版本；完整歷史成分快照 ${fmt0(P.complete_membership_snapshots)}份。首次觀測：${esc(P.earliest_available_at||'未確認')}。</p>`+Object.entries(P.membership_coverage||{}).map(([k,v])=>`${esc(k)}：覆蓋${fmt0(v.covered_market_days)}／${fmt0(v.required_market_days)}個交易日`).join('　')+`<p>${(P.gaps||[]).map(esc).join('；')}。</p><span class="meta">今日取得的財報不回填成過去已知；出表日期不是財報公布時間；ETF持股不冒充指數成分。</span>`:'歷史時點資料未確認，不應採用歷史成分或獲利成長濾網。';
 }
