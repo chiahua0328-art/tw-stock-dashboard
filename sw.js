@@ -1,5 +1,5 @@
 // 離線快取：網頁、data.js、live.js 都先抓網路（確保看到最新資料），失敗才用快取
-const CACHE = "tw-dash-v14-home-monitor";
+const CACHE = "tw-dash-v15-stock-search";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"
 ];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: "reload"})))).catch(() => {})); self.skipWaiting(); });
