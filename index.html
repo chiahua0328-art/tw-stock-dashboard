@@ -343,12 +343,12 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 <script src="live.js"></script>
 
 <script src="data.js"></script>
-<script src="point_in_time_audit.js?v=20261209142833"></script>
-<script src="forward_evaluation.js?v=20261209142833"></script>
-<script src="benchmark_0050.js?v=20261209142833"></script>
-<script src="contrarian_research.js?v=20261209142833"></script>
-<script src="system_health.js?v=20261209142833"></script>
-<script src="strategy_trials.js?v=20261209142833"></script>
+<script src="point_in_time_audit.js?v=20261221142240"></script>
+<script src="forward_evaluation.js?v=20261221142240"></script>
+<script src="benchmark_0050.js?v=20261221142240"></script>
+<script src="contrarian_research.js?v=20261221142240"></script>
+<script src="system_health.js?v=20261221142240"></script>
+<script src="strategy_trials.js?v=20261221142240"></script>
 <script>
 window.addEventListener("error",e=>document.documentElement.dataset.previewError=e.message);
 (function(){
@@ -377,7 +377,7 @@ D.stocks.forEach(s=>{ s._b=Object.fromEntries(BASEK.map(k=>[k,s[k]]));
 let liveOn=false, liveT="", liveKey=null;
 function applyLiveSnap(){
   const L=window.LIVE, td=todayStr();
-  const ok=!!(L && L.date===td && L.trading!==false && L.date>(D.dataDate||"") && L.snap && L.snap.q);
+  const ok=!!(L && L.quoteSchema>=2 && L.date===td && L.trading!==false && L.date>(D.dataDate||"") && L.snap && L.snap.q);
   const key = ok ? L.date+" "+L.updated : "";
   if(key===liveKey) return false;
   liveKey=key; liveOn=ok; liveT= ok ? (L.snap.t||(L.updated||"").slice(0,5)) : "";
@@ -568,6 +568,11 @@ function renderObservations(){
   const filtered=all.filter(g=>observationKey==='全部'||g.signals.some(s=>s.name===observationKey));
   const available=all.filter(g=>g.signals.some(s=>!s.flag)).length;
   $('#preSignalNote').textContent=`${live.date} ${pre.t||'時間未記錄'}｜觀察 ${all.length} 檔｜未受限 ${available} 檔｜全部受限 ${all.length-available} 檔`;
+  let coverageNote=document.querySelector('#preCoverage');
+  if(!coverageNote){coverageNote=document.createElement('p');coverageNote.id='preCoverage';coverageNote.className='note';$('#preSignalBar').before(coverageNote);}
+  const cov=pre.coverage;
+  coverageNote.textContent=cov?`掃描 ${cov.expected} 檔｜有效 ${cov.valid}｜缺資料 ${cov.missing}｜未達標 ${cov.no_signal}｜候選 ${cov.candidates}｜全部受限 ${cov.restricted}。${cov.complete?'本次指定範圍報價完整。':'⚠️ 結果不完整，不能解讀為全市場沒有股票達標。'}`:'⚪ 此份舊紀錄未保存掃描完整性，無法確認是否完整。';
+  coverageNote.style.color=cov?.complete?'':'#ffd185';
   $('#preSignalBar').innerHTML=names.map(name=>`<button class="chip sm ${observationKey===name?'on':''}" data-observe="${esc(name)}">${esc(name)} ${all.filter(g=>name==='全部'||g.signals.some(s=>s.name===name)).length}</button>`).join('');
   $('#preSignalList').innerHTML=filtered.length?filtered.map(g=>`<div class="pick" data-id="${esc(g.id)}">
     <div><span class="n">${esc(g.name)}</span> <span class="meta">${esc(g.id)}</span> ${g.signals.map(s=>`<span class="badge" style="background:${s.flag?'#3a2512':'#14301f'};color:${s.flag?'#ffd185':'#7ee2a8'}">${s.flag?'⛔':'🟡'} ${esc(s.name)}${s.flag?'受限':'觀察'}</span>`).join('')}${g.notice?'<span class="badge" style="background:#3a1a1a;color:#ff9a9a">注意股</span>':''}</div>
@@ -665,13 +670,13 @@ function renderLive(){
   const allRows=[...(L.rows||[])].sort((a,b)=>(order[a.role]??9)-(order[b.role]??9)||(b.pct??-99)-(a.pct??-99));
   const hid=r=>r.role==="買進候選"||r.role==="模擬持股";
   const nCand=allRows.filter(hid).length;
-  const rows=allRows.filter(r=>showCand||!hid(r));
+  const rows=allRows.filter(r=>showCand||!hid(r)).map(r=>L.quoteSchema>=2?r:{...r,price:null,pct:null,ret:null,issue:'舊紀錄缺逐檔成交來源，不能視為有效即時報價'});
   const bcls={"模擬持股":"hold","買進候選":"pend","自選":"grp","實際持股":"real"};
   $("#liveList").innerHTML = rows.length ? rows.map(r=>`<div class="lrow" data-id="${esc(r.id)}">
     <div><b>${esc(r.name)}</b> <span class="meta">${esc(r.id)}</span> <span class="badge ${bcls[r.role]||"grp"}">${esc(r.role)}</span></div>
     <div class="num" style="text-align:right;font-weight:600">${fmt(r.price)}</div>
     <div class="num ${cls(r.pct)}" style="min-width:64px;text-align:right">${r.pct==null?"—":sign(r.pct)+fmt(r.pct)+"%"}</div>
-    <div class="s num">開 ${fmt(r.open)}｜量 ${fmt0(r.vol)} 張${r.up&&r.price>=r.up?' ｜<span class="up">漲停</span>':""}${r.down&&r.price<=r.down?' ｜<span class="down">跌停</span>':""}</div>
+    <div class="s num">${r.issue?'⚪ '+esc(r.issue):'開 '+fmt(r.open)+'｜量 '+fmt0(r.vol)+' 張'}${r.price!=null&&r.up&&r.price>=r.up?' ｜<span class="up">漲停</span>':""}${r.price!=null&&r.down&&r.price<=r.down?' ｜<span class="down">跌停</span>':""}</div>
     <div class="s num" style="grid-column:2/4;text-align:right">${r.ret!=null?`成本起 <span class="${cls(r.ret)}">${sign(r.ret)}${fmt(r.ret,1)}%</span>`:""}</div></div>`).join("") : '<div class="empty">'+(nCand?"你目前沒有持股或自選股":"沒有監控中的股票")+'</div>';
   if(nCand) $("#liveList").innerHTML += `<button class="toggle" id="candTgl">${showCand?"收起":"顯示"}買進候選／模擬持股 ${nCand} 檔 ${showCand?"▴":"▾"}</button>`;
   const al=L.alerts||[];
