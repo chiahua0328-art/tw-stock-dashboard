@@ -343,12 +343,12 @@ nav.tabs{grid-template-columns:repeat(5,1fr)}
 <script src="live.js"></script>
 
 <script src="data.js"></script>
-<script src="point_in_time_audit.js?v=20261221142240"></script>
-<script src="forward_evaluation.js?v=20261221142240"></script>
-<script src="benchmark_0050.js?v=20261221142240"></script>
-<script src="contrarian_research.js?v=20261221142240"></script>
-<script src="system_health.js?v=20261221142240"></script>
-<script src="strategy_trials.js?v=20261221142240"></script>
+<script src="point_in_time_audit.js?v=20261230155310"></script>
+<script src="forward_evaluation.js?v=20261230155310"></script>
+<script src="benchmark_0050.js?v=20261230155310"></script>
+<script src="contrarian_research.js?v=20261230155310"></script>
+<script src="system_health.js?v=20261230155310"></script>
+<script src="strategy_trials.js?v=20261230155310"></script>
 <script>
 window.addEventListener("error",e=>document.documentElement.dataset.previewError=e.message);
 (function(){
@@ -377,7 +377,7 @@ D.stocks.forEach(s=>{ s._b=Object.fromEntries(BASEK.map(k=>[k,s[k]]));
 let liveOn=false, liveT="", liveKey=null;
 function applyLiveSnap(){
   const L=window.LIVE, td=todayStr();
-  const ok=!!(L && L.quoteSchema>=2 && L.date===td && L.trading!==false && L.date>(D.dataDate||"") && L.snap && L.snap.q);
+  const ok=!!(L && L.quoteSchema>=2 && feedAge(L)<=180 && L.date===td && L.trading!==false && L.date>(D.dataDate||"") && L.snap && L.snap.q);
   const key = ok ? L.date+" "+L.updated : "";
   if(key===liveKey) return false;
   liveKey=key; liveOn=ok; liveT= ok ? (L.snap.t||(L.updated||"").slice(0,5)) : "";
@@ -655,7 +655,20 @@ function renderLedgerMini(){
 }
 $("#ledgerMini").addEventListener("click",e=>{const r=e.target.closest("tr[data-k]"); if(!r) return; acctMode=r.dataset.k; store.set("acctKey",acctMode); pickAcct(); show("v-acct"); window.scrollTo(0,0);});
 /* ========== 盤中監控（live.js 由 intraday_monitor.py 產生） ========== */
-function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function todayStr(){ return new Date(Date.now()+28800000).toISOString().slice(0,10); }
+function feedAge(L,field='updated'){
+  const delta=(Date.now()-Date.parse(L?.date+'T'+L?.[field]+'+08:00'))/1000;
+  return delta>=0?delta:Infinity;
+}
+function feedState(L){
+  if(!L||L.date!==todayStr()||!L.trading)return '⚪ 今日監控未確認';
+  const d=new Date(Date.now()+28800000),m=d.getUTCHours()*60+d.getUTCMinutes();
+  if(m<540)return '開盤前';
+  if(m>=810)return '已收盤｜最後紀錄';
+  if(feedAge(L)>180)return '🔴 監控資料過期';
+  if(L.quoteClock!=='index'||feedAge(L,'quoteTime')>180)return '⚠️ 大盤報價待確認';
+  return '🟢 監控更新中';
+}
 function renderLive(){
   if(typeof renderSummary==="function" && current==="v-home") renderSummary();
   const L=window.LIVE;
@@ -665,7 +678,7 @@ function renderLive(){
   const ix=L.index;
   const ld=L.date||"", md=ld?ld.slice(5).replace("-","/"):"", tdy=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
   $("#alertDate").textContent = md ? `${md}（${"日一二三四五六"[new Date(ld+"T00:00:00+08:00").getDay()]}）` : "";
-  $("#liveNote").innerHTML=`<b>${esc(ld)}</b>${liveSrc?' <span class="badge" style="background:#16351f;color:#7ee2a0">即時同步</span>':""}${ld&&ld!==tdy?' <span class="badge" style="background:#3a2f12;color:#f5c66b">不是今天的資料</span>':""}｜${L.trading?"":"今日無盤中資料｜"}報價 ${esc(L.quoteTime||"—")}｜更新 ${esc(L.updated)}`+(ix&&ix.price?`｜加權 <span class="${cls(ix.pct)}">${fmt(ix.price)} ${sign(ix.pct)}${fmt(ix.pct)}%</span>`:"");
+  $("#liveNote").innerHTML=`<b>${esc(ld)}</b>｜${feedState(L)}｜${L.quoteClock==='index'?'大盤報價':'最晚一筆報價'} ${esc(L.quoteTime||'未確認')}｜監控寫入 ${esc(L.updated)}`+(ix&&ix.price?`｜加權 <span class="${cls(ix.pct)}">${fmt(ix.price)} ${sign(ix.pct)}${fmt(ix.pct)}%</span>`:"");
   const order={"實際持股":0,"模擬持股":1,"買進候選":2,"自選":3};
   const allRows=[...(L.rows||[])].sort((a,b)=>(order[a.role]??9)-(order[b.role]??9)||(b.pct??-99)-(a.pct??-99));
   const hid=r=>r.role==="買進候選"||r.role==="模擬持股";
@@ -688,7 +701,11 @@ $("#liveList").addEventListener("click",e=>{ if(e.target.id==="candTgl"){ showCa
 $("#alertList").addEventListener("click",e=>{ if(e.target.id==="alTgl"){ showAllAlerts=!showAllAlerts; renderLive(); return; } const a=e.target.closest(".alert"); if(a) a.classList.toggle("clamp");});
 let liveSrc="";
 // 新的即時資料進來：重算即時行情，重畫現在這一頁（首頁、行情、個股都會跟著更新）
+let bestFeed=null;
 function onLive(){
+  const stamp=x=>[x?.date||'',x?.updated||''].join(' ');
+  if(bestFeed && !window.LIVE?.private && stamp(bestFeed)>stamp(window.LIVE))window.LIVE=bestFeed;
+  else bestFeed=window.LIVE;
   const changed=applyLiveSnap(); setHdr();
   if(current==="v-home"||current==="v-monitor"){ renderHome(); renderLive(); }
   else if(changed && current==="v-quotes"){ renderHome(); renderQuotes(); }
@@ -696,7 +713,7 @@ function onLive(){
 }
 let lastLiveFetch=0;
 async function reloadLive(force){
-  const h=new Date().getHours()*60+new Date().getMinutes();
+  const tpe=new Date(Date.now()+28800000),h=tpe.getUTCHours()*60+tpe.getUTCMinutes();
   if(document.hidden || h<8*60+45 || h>17*60) return;
   if(h>13*60+40 && force!==true && Date.now()-lastLiveFetch<600000) return;   // 收盤後 10 分鐘讀一次就好
   lastLiveFetch=Date.now();
@@ -704,7 +721,7 @@ async function reloadLive(force){
   if(D.liveUrl && !(window.LIVE&&window.LIVE.private)){
     try{ const r=await fetch(D.liveUrl+"/live/data.json?t="+Date.now(),{cache:"no-store"});
       const j=r.ok?await r.json():null;
-      if(j&&j.date){ window.LIVE=j; liveSrc="即時"; onLive(); return; } }catch(e){}
+      if(j&&j.date && (j.date+' '+j.updated)>=[window.LIVE?.date||'',window.LIVE?.updated||''].join(' ')){ window.LIVE=j; liveSrc="即時"; onLive(); return; } }catch(e){}
   }
   liveSrc="";
   const load=(f,next)=>{ const sc=document.createElement("script"); sc.src=f+"?t="+Date.now();
@@ -718,12 +735,21 @@ setTimeout(()=>reloadLive(true), 300);
 async function checkVersion(){
   if(document.hidden) return;
   try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=await r.json();
-    let n=0; try{ n=+sessionStorage.getItem("verReload")||0; }catch(e){}
-    if(v.dataDate && v.dataDate!==D.dataDate && n<3){ try{ sessionStorage.setItem("verReload",n+1); }catch(e){} location.reload(); }
+    const newer=v.dataDate>D.dataDate || (v.dataDate===D.dataDate &&
+      (v.generated>D.generatedAt || v.health>(window.SYSTEM_HEALTH?.checked||'')));
+    if(!newer)return;
+    const key='dashboard:'+v.dataDate+':'+v.generated+':'+(v.health||'');
+    try{
+      const n=Number(sessionStorage.getItem(key)||0);
+      if(n>=3)return;
+      sessionStorage.setItem(key,String(n+1));
+    }catch(e){return;}
+    location.reload();
   }catch(e){}
 }
 checkVersion(); setInterval(checkVersion, 300000);
-document.addEventListener("visibilitychange",()=>{ if(!document.hidden) reloadLive(); });
+setInterval(()=>{if(!document.hidden)onLive();},60000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden){checkVersion();reloadLive(true);onLive();} });
 $("#pickList").addEventListener("click",e=>{const r=e.target.closest(".pick"); if(r) openStock(r.dataset.id);});
 $("#rankList").addEventListener("click",e=>{const r=e.target.closest(".rank"); if(r) openStock(r.dataset.id);});
 $("#rankBar").addEventListener("click",e=>{const b=e.target.closest(".chip"); if(!b) return; rankKey=b.dataset.k; store.set("rank",rankKey); renderHome();});
@@ -940,7 +966,7 @@ $("#help").addEventListener("click",e=>{ if(e.target.id==="help") $("#help").cla
 const HELP={
  sum:"<b>一看就懂的今日重點。</b>包含：資料是哪一天的、大盤今天好不好、有哪些股票出訊號、你的持股有沒有要注意的，以及<b>「👉 現在該做什麼」</b>（會依時間自動改變）。每天看這一塊就夠了。",
  idx:"<b>大盤＝整個台股的平均表現。</b>數字下方的線是近一年的走勢。<br>下面那行：<b>大盤在季線之上</b>＝最近整體偏強（多頭）；<b>跌破季線</b>＝整體偏弱（空頭），這時「突破」規則常常失靈，所以系統會<b>自動暫停</b>。<br>上漲／下跌家數：今天有幾檔漲、幾檔跌。",
- live:"<b>開盤時間（09:00～13:30）每分鐘更新的報價。</b><br>標籤意思：<b>實際持股</b>＝你自己真的買的（用 Telegram 記錄）；<b>模擬持股</b>＝電腦用假錢買的；<b>買進候選</b>＝今天可以考慮開盤買的；<b>自選</b>＝你自己加的關注股。<br>看到綠色「即時同步」＝資料是 1 分鐘內的。公開網址不會顯示你自己的持股。",
+ live:"<b>開盤時間（09:00～13:30）每分鐘更新的報價。</b><br>標籤意思：<b>實際持股</b>＝你自己真的買的（用 Telegram 記錄）；<b>模擬持股</b>＝電腦用假錢買的；<b>買進候選</b>＝今天可以考慮開盤買的；<b>自選</b>＝你自己加的關注股。<br>監控寫入時間與個股成交時間不同，請核對個股報價及有效檔數。公開網址不會顯示你自己的持股。",
  alert:"<b>開盤時電腦發現的異常</b>（同時會傳到 Telegram）：例如突然急跌、成交量暴增、虧損超過 7%、賺超過 15%、跌停等。最新的在最上面，點一下可以看完整內容。",
  pick:"<b>今天收盤後，符合挑股規則的股票。</b>規則是「下一個交易日一開盤買、抱 20 個交易日（約一個月）再賣」。<br>按上面的按鈕切換：<b>跳空</b>（一開盤就大漲、很多人搶）、<b>晨星</b>（大跌後止跌回頭）、<b>突破</b>（漲到近期新高，大盤不好時暫停）、<b>🎯 多訊號</b>（同時符合 2 個以上）。<br><b>這些都還在試用期，只是候選，不是叫你買。</b>",
  ledger:"<b>電腦用假的 1,000 萬照規則買賣的成績單。</b>每本帳本對應一種規則和買法，報酬是從開始記錄到今天賺或賠多少。點一列可以看裡面買了什麼。<br>「收盤買」帳本用的是收盤後才知道的資料，成績可能比實際好一點。",
@@ -996,7 +1022,7 @@ function homeActions(L,fresh,minute,weekend){
   const quoteParts=String(L?.quoteTime||'').split(':').map(Number),quoted=quoteParts.length>=2?quoteParts[0]*3600+quoteParts[1]*60+(quoteParts[2]||0):null;
   const preParts=String(pre?.t||'').split(':').map(Number),preMinute=preParts.length>=2?preParts[0]*60+preParts[1]:null;
   const entryWindow=pre?preMinute!=null&&minute>=preMinute:minute<=555;
-  const current=fresh&&updated!=null&&tm>=updated&&tm-updated<=300&&quoted!=null&&tm>=quoted&&tm-quoted<=300&&entryWindow&&!weekend&&minute>=540&&minute<810;
+  const current=fresh&&(!pre||!!pre.coverage?.complete)&&updated!=null&&tm>=updated&&tm-updated<=180&&quoted!=null&&tm>=quoted&&tm-quoted<=180&&entryWindow&&!weekend&&minute>=540&&minute<810;
   const formal=!!D.dataDate&&(!fresh||(minute>=810&&D.dataDate>=L.date));
   const raw=formal?(D.picks||[]).filter(b=>!b.flag):pre?(pre.buys||[]).filter(b=>!b.flag):(fresh?(L.open||[]).filter(o=>o.ok&&!o.stop):[]);
   const unique=new Map();for(const b of raw){if(!unique.has(b.id))unique.set(b.id,{...b,w:b.w||b.strategy||''});else{const old=unique.get(b.id);old.w+='＋'+(b.w||b.strategy||'');}}
@@ -1056,13 +1082,15 @@ function renderSummary(){
   const now=new Date(Date.now()+8*3600e3),minute=now.getUTCHours()*60+now.getUTCMinutes(),weekend=[0,6].includes(now.getUTCDay());
   const L=window.LIVE,td=todayStr(),fresh=!!(L&&L.date===td&&L.trading!==false),rg=D.regime;
   const tx=(D.market?.taiex||[]).filter(x=>x[1]!=null),last=tx.at(-1),prev=tx.at(-2);
-  const useLive=fresh&&L.date>(D.dataDate||'');
+  const useLive=fresh&&L.date>(D.dataDate||'') && (minute>=810 || (feedAge(L)<=180 && feedAge(L,'quoteTime')<=180));
   const price=useLive?L.index?.price:last?.[1],pct=useLive?L.index?.pct:(prev&&last?(last[1]/prev[1]-1)*100:null);
   const alerts=fresh?(L.alerts||[]):[],pre=fresh?L.preclose:null;
   const picks=D.picks||[],unique=new Set(picks.map(p=>p.id)).size;
   const preCount=pre?(pre.buys||[]).filter(b=>!b.flag).length:null;
   const after=minute>=810;
   const phase=weekend?'週末資料檢視':minute<540?'開盤前':!after?'交易時段':D.dataDate===td?'盤後資料已更新':'收盤後，等待日更資料';
+  const cov=pre?.coverage,health=window.SYSTEM_HEALTH||{},dates=health.data_dates||{};
+  const quality=cov?.expected?((cov.complete?'🟢':'🔴')+' '+esc(pre.t)+' 掃描有效 '+Number(cov.valid)+'／'+Number(cov.expected)+' 檔'+(cov.complete?'':' · 名單不完整，不能判定全市場無候選')):(minute>=795&&!weekend?'⚪ 今日收盤前掃描未確認':'尚無今日掃描紀錄');
   const F=window.FORWARD_EVALUATION,P=window.PIT_AUDIT;
   const passed=F?(F.books||[]).filter(b=>b.eligible).length:null;
   const latest=alerts[0];
@@ -1070,7 +1098,8 @@ function renderSummary(){
   const warningText=warning?(warning.msg.split('\n').find(x=>x.includes('⚠️'))||warning.msg.split('\n')[0]).slice(0,140):'';
   $('#sumDate').textContent=td+'｜'+phase;
   $('#sumBox').innerHTML=`<div class="home-head"><div><span class="meta">加權指數</span><br><b>${fmt(price)}</b></div><strong class="${cls(pct)}">${pct==null?'未確認':sign(pct)+fmt(pct)+'%'}</strong></div>`
-    +`<div class="home-time">${useLive?esc(L.date)+' 報價 '+esc(L.quoteTime||'時間未確認'):'收盤資料 '+esc(D.dataDate||'未確認')}｜日更／帳本 ${esc(D.dataDate||'未確認')}</div>`
+    +`<div class="home-time">台灣時間｜${feedState(L)} · 監控寫入 ${esc(L?.date||'—')} ${esc(L?.updated||'—')}<br>${useLive?(L.quoteClock==='index'?'大盤報價 ':'最晚一筆報價 ')+esc(L.quoteTime||'未確認'):'指數採收盤資料 '+esc(D.dataDate||'未確認')}｜日更資料 ${esc(D.dataDate||'—')} · 產生 ${esc(D.generatedAt||'—')}</div>`
+    +`<div class="home-status" style="border-color:${cov?.complete?'#3bc584':cov?'#ff6060':'#8496ae'}">${quality}<div class="meta">法人 ${esc(dates['法人']||'—')}｜本益比 ${esc(dates['估值']||'—')} ${dates['估值']&&dates['估值']<D.dataDate?'⚠️ 落後':''}｜檢查 ${esc((health.checked||'—').replace('T',' '))}</div></div>`
     +`<div class="home-status">${rg?rg.bull?'大盤在季線上方':'大盤在季線下方；'+esc((rg.stop||[]).join('、')||'突破')+'策略暫停':'大盤趨勢資料未確認'}。${fresh?'':'今日盤中資料尚未確認；'}只供觀察與模擬，不下單。</div>`
     +homeActions(L,fresh,minute,weekend)
     +(warningText?`<div class="home-status">今日需留意（${esc(warning.t)}）：${esc(warningText)}<br><span class="meta">完整內容及後續提醒見下方提醒。</span></div>`:'')
